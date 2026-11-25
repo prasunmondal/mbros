@@ -57,6 +57,7 @@ const translations = {
         choose_payment: "UPI or bank transfer. Tap a detail to copy it.",
         upi_title: "UPI payment",
         scan_pay: "Scan with any UPI app",
+        share_qr: "Share QR",
         enter_amt: "Amount (₹, optional)",
         pay_now: "Pay with UPI app",
         primary_upi: "Primary UPI",
@@ -78,8 +79,7 @@ const translations = {
         // Refer
         share_title: "Refer a shop",
         share_desc: "Know a shop that needs a supplier? Share our details.",
-        msg_en: "English message",
-        msg_bn: "Bengali message",
+        share_msg_lang: "Message language",
         share_wa: "WhatsApp",
         share_btn: "Share",
 
@@ -149,6 +149,7 @@ const translations = {
         choose_payment: "UPI বা ব্যাঙ্ক ট্রান্সফার। কপি করতে তথ্যে ট্যাপ করুন।",
         upi_title: "UPI পেমেন্ট",
         scan_pay: "যেকোনো UPI অ্যাপে স্ক্যান করুন",
+        share_qr: "QR শেয়ার করুন",
         enter_amt: "টাকার পরিমাণ (₹, ঐচ্ছিক)",
         pay_now: "UPI অ্যাপে পেমেন্ট করুন",
         primary_upi: "প্রধান UPI",
@@ -170,8 +171,7 @@ const translations = {
         // Refer
         share_title: "দোকান রেফার করুন",
         share_desc: "কোনো দোকানের সাপ্লায়ার দরকার? আমাদের তথ্য শেয়ার করুন।",
-        msg_en: "ইংরেজি মেসেজ",
-        msg_bn: "বাংলা মেসেজ",
+        share_msg_lang: "মেসেজের ভাষা",
         share_wa: "WhatsApp",
         share_btn: "শেয়ার",
 

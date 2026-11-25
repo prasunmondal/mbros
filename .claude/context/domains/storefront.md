@@ -18,7 +18,8 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 | `#order` | Tabbed card (`showOrderTab('tomorrow'|'occasion')`). Tomorrow: `#orderForm` requires kg or pieces (`#qtyError`), sends "Hello, I am {name}. I want to order {qty}." to `wa.me/{whatsappNumber}`. Occasion: `sendOccasionBooking()`; `#occDate` min = tomorrow | `script.js` |
 | `#pay` | UPI card (QR, `payViaUpiSmart` with optional amount, rejects > ₹1,00,000) + bank card; values copy via `.copyable` click or copy buttons | `script.js` |
 | Calculator promo | Commented out (disabled 2026-11-25); links to `retail-calculator/` | `index.html` |
-| `#refer` | EN/BN share via WhatsApp or `navigator.share` (text duplicated per function) | `script.js` |
+| `#pay` UPI card | QR + "Share QR" (`shareUpiQr`: shares QR image + details via `navigator.share` with files, falls back to text-only share, then WhatsApp; event `Click: Share UPI QR`). Each UPI account is a `.upi-account` inner card; share text is built from those cards, so edit details only in `index.html` | `index.html`, `script.js` |
+| `#refer` | One card: EN/বাংলা toggle (defaults to site language) + 2-line message preview + WhatsApp / `navigator.share` buttons. Texts in `referMessages`; events still `Click: Refer <English\|Bengali> <Whatsapp\|Native>` | `script.js` |
 | `#contact` | Pranab Mondal call/WhatsApp + new-shop sign-up (`#signupLink`, text set per language) | `index.html`, `language.js` |
 
 SEO: meta description, Open Graph tags, `LocalBusiness` JSON-LD in `<head>`. Fonts: Poppins (Latin) + Hind Siliguri (Bengali).

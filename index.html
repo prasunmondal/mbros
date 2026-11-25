@@ -206,6 +206,9 @@
                 <div class="qr-wrapper">
                     <img src="images/payment-qr.jpeg" alt="UPI payment QR code" class="qr-code" width="160" height="160" />
                     <p class="muted" data-translate="scan_pay"></p>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="shareUpiQr()">
+                        <i class="fa-solid fa-share-nodes"></i><span data-translate="share_qr"></span>
+                    </button>
                 </div>
 
                 <div class="pay-row">
@@ -215,7 +218,8 @@
                     </button>
                 </div>
 
-                <div class="details-list">
+                <div class="details-list upi-accounts">
+                    <div class="upi-account">
                     <p class="details-label" data-translate="primary_upi"></p>
                     <div class="details-row">
                         <span class="label" data-translate="name_label"></span>
@@ -231,7 +235,9 @@
                         <span id="upiID" class="value copyable" tabindex="0">prsnmondal@ybl</span>
                         <button type="button" class="copy-icon" aria-label="Copy" onclick="copyToClipboard('upiID')"><i class="fa-regular fa-copy"></i></button>
                     </div>
+                    </div>
 
+                    <div class="upi-account">
                     <p class="details-label" data-translate="alt_upi"></p>
                     <div class="details-row">
                         <span class="label" data-translate="name_label"></span>
@@ -241,6 +247,7 @@
                         <span class="label" data-translate="upi_id_label"></span>
                         <span id="altUPIID" class="value copyable" tabindex="0">mondalbrothers@upi</span>
                         <button type="button" class="copy-icon" aria-label="Copy" onclick="copyToClipboard('altUPIID')"><i class="fa-regular fa-copy"></i></button>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -301,28 +308,22 @@
         <h2 id="referTitle" class="section-title" data-translate="share_title"></h2>
         <p class="section-desc" data-translate="share_desc"></p>
 
-        <div class="share-grid">
-            <div class="card share-card">
-                <h3 class="card-title" data-translate="msg_en"></h3>
-                <div class="share-actions">
-                    <button type="button" class="btn btn-whatsapp" onclick="shareOnWhatsAppEnglish()">
-                        <i class="fa-brands fa-whatsapp"></i><span data-translate="share_wa"></span>
-                    </button>
-                    <button type="button" class="btn btn-outline" onclick="shareViaNativeEnglish()">
-                        <i class="fa-solid fa-share-nodes"></i><span data-translate="share_btn"></span>
-                    </button>
+        <div class="card share-card">
+            <div class="share-head">
+                <span class="share-label" data-translate="share_msg_lang"></span>
+                <div class="seg" role="group" aria-labelledby="referTitle">
+                    <button type="button" class="seg-opt" data-refer-lang="en" aria-pressed="false" onclick="setReferLang('en')">English</button>
+                    <button type="button" class="seg-opt" data-refer-lang="bn" aria-pressed="false" onclick="setReferLang('bn')">বাংলা</button>
                 </div>
             </div>
-            <div class="card share-card">
-                <h3 class="card-title" data-translate="msg_bn"></h3>
-                <div class="share-actions">
-                    <button type="button" class="btn btn-whatsapp" onclick="shareOnWhatsAppBengali()">
-                        <i class="fa-brands fa-whatsapp"></i><span data-translate="share_wa"></span>
-                    </button>
-                    <button type="button" class="btn btn-outline" onclick="shareViaNativeBengali()">
-                        <i class="fa-solid fa-share-nodes"></i><span data-translate="share_btn"></span>
-                    </button>
-                </div>
+            <p id="referPreview" class="share-preview"></p>
+            <div class="share-actions">
+                <button type="button" class="btn btn-whatsapp" onclick="shareReferOnWhatsApp()">
+                    <i class="fa-brands fa-whatsapp"></i><span data-translate="share_wa"></span>
+                </button>
+                <button type="button" class="btn btn-outline" onclick="shareReferNative()">
+                    <i class="fa-solid fa-share-nodes"></i><span data-translate="share_btn"></span>
+                </button>
             </div>
         </div>
     </section>

@@ -51,73 +51,81 @@ document.getElementById("orderForm").addEventListener("submit", (e) => {
   window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank");
 });
 
-function shareOnWhatsAppEnglish() {
-  trackEvent("Click: Refer English Whatsapp");
-const text = `Hi! If you're looking for a reliable fresh-chicken supplier for your shop, Mondal Brothers is a name you can trust.
+// Referral message per language; the sender picks the language in the Refer card
+const referMessages = {
+  en: `Hi! If you're looking for a reliable fresh-chicken supplier for your shop, Mondal Brothers is a name you can trust.
 You get good quality, fair prices, and on-time delivery - every day!
 Computerised accounting, transaction messages, and statements - everything is at your fingertips.
 Definitely try them out!
 
 Mondal Brothers
 Contact: 9734075801
-Website: https://tinyurl.com/mondalbros`;
+Website: https://tinyurl.com/mondalbros`,
+  bn: `দোকানের জন্য নির্ভরযোগ্য ফ্রেশ চিকেন সাপ্লায়ার চাইলে মন্ডল ব্রাদার্স ভরসাযোগ্য।
+ভালো কোয়ালিটি, ঠিক দাম, সময়মতো ডেলিভারি।
+কম্পিউটারাইজড হিসাব, লেনদেনের মেসেজ, আর স্টেটমেন্ট—সবকিছুই আপনার হাতে।
 
-  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  window.open(url, '_blank');
-}
-
-function shareViaNativeEnglish() {
-  trackEvent("Click: Refer English Native");
-  const shareData = {
-    title: "Mondal Brothers",
-    text: `Hi! If you're looking for a reliable fresh-chicken supplier for your shop, Mondal Brothers is a name you can trust.
-You get good quality, fair prices, and on-time delivery - every day!
-Computerised accounting, transaction messages, and statements - everything is at your fingertips.
-Definitely try them out!
-
-Mondal Brothers
+মন্ডল ব্রাদার্স
 Contact: 9734075801
 Website: https://tinyurl.com/mondalbros`
-  };
+};
+const referLangNames = { en: "English", bn: "Bengali" }; // keeps the existing tracking event names
 
+let referLang = localStorage.getItem("siteLang") === "en" ? "en" : "bn";
+
+function setReferLang(lang) {
+  referLang = lang;
+  document.querySelectorAll("[data-refer-lang]").forEach(btn => {
+    const active = btn.dataset.referLang === lang;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active);
+  });
+  document.getElementById("referPreview").textContent = referMessages[lang];
+}
+setReferLang(referLang);
+
+function shareReferOnWhatsApp() {
+  trackEvent(`Click: Refer ${referLangNames[referLang]} Whatsapp`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(referMessages[referLang])}`, "_blank");
+}
+
+function shareReferNative() {
+  trackEvent(`Click: Refer ${referLangNames[referLang]} Native`);
   if (navigator.share) {
-    navigator.share(shareData);
+    navigator.share({ title: "Mondal Brothers", text: referMessages[referLang] });
   } else {
     alert("Sharing not supported on this device. Try using WhatsApp Share button.");
   }
 }
 
-function shareOnWhatsAppBengali() {
-  trackEvent("Click: Refer Bengali Whatsapp");
-const text = `দোকানের জন্য নির্ভরযোগ্য ফ্রেশ চিকেন সাপ্লায়ার চাইলে মন্ডল ব্রাদার্স ভরসাযোগ্য।
-ভালো কোয়ালিটি, ঠিক দাম, সময়মতো ডেলিভারি।
-কম্পিউটারাইজড হিসাব, লেনদেনের মেসেজ, আর স্টেটমেন্ট—সবকিছুই আপনার হাতে।
+// Loaded once up front so navigator.share still runs within the tap's user activation
+const upiQrFile = fetch("images/payment-qr.jpeg")
+  .then(res => res.blob())
+  .then(blob => new File([blob], "mondal-brothers-upi-qr.jpeg", { type: blob.type || "image/jpeg" }))
+  .catch(() => null);
 
-মন্ডল ব্রাদার্স
-Contact: 9734075801
-Website: https://tinyurl.com/mondalbros`;
-
-  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  window.open(url, '_blank');
+// Builds the share text from the UPI account cards on the page, in the current language
+function getUpiShareText() {
+  const blocks = [...document.querySelectorAll(".upi-account")].map(account => {
+    const heading = account.querySelector(".details-label").textContent.trim();
+    const rows = [...account.querySelectorAll(".details-row")].map(row =>
+      `${row.querySelector(".label").textContent.trim()}: ${row.querySelector(".value").textContent.trim()}`);
+    return [heading, ...rows].join("\n");
+  });
+  return [`Mondal Brothers - ${tr("upi_title")}`, tr("scan_pay"), ...blocks].join("\n\n");
 }
 
-function shareViaNativeBengali() {
-  trackEvent("Click: Refer Bengali Native");
-  const shareData = {
-    title: "Mondal Brothers",
-    text: `দোকানের জন্য নির্ভরযোগ্য ফ্রেশ চিকেন সাপ্লায়ার চাইলে মন্ডল ব্রাদার্স ভরসাযোগ্য।
-ভালো কোয়ালিটি, ঠিক দাম, সময়মতো ডেলিভারি।
-কম্পিউটারাইজড হিসাব, লেনদেনের মেসেজ, আর স্টেটমেন্ট—সবকিছুই আপনার হাতে।
+async function shareUpiQr() {
+  trackEvent("Click: Share UPI QR");
+  const text = getUpiShareText();
+  const file = await upiQrFile;
 
-মন্ডল ব্রাদার্স
-Contact: 9734075801
-Website: https://tinyurl.com/mondalbros`
-  };
-
-  if (navigator.share) {
-    navigator.share(shareData);
+  if (file && navigator.canShare?.({ files: [file] })) {
+    navigator.share({ title: "Mondal Brothers", text, files: [file] }).catch(() => {});
+  } else if (navigator.share) {
+    navigator.share({ title: "Mondal Brothers", text }).catch(() => {});
   } else {
-    alert("Sharing not supported on this device. Try using WhatsApp Share button.");
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   }
 }
 
