@@ -37,7 +37,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 | `salesLog` | sales-report.js | Array of sale records (schema in `domains/retail-calculator.md`) |
 | `eventQueue` | log-worker.js | Pending telemetry events |
 | `coords`, `user_location` | log-worker.js | Cached GPS/IP location |
-| `pwaInstalled` | pwa-installation.js | `yes` once installed |
+| `pwaInstalled` | pwa-installation.js | `yes` once installed; cleared (and `PWA: reinstall available` tracked) when `beforeinstallprompt` fires, since that means it was uninstalled |
 
 ## External dependencies
 | Dependency | Use |

@@ -29,16 +29,19 @@ function updateInstallButton() {
 // ------------------------------
 // Handle beforeinstallprompt
 // ------------------------------
+// The browser fires this only when the app is NOT installed, so a saved
+// "installed" flag here means the user uninstalled it: clear the flag.
 window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
 
-    const installBtn = document.getElementById("installBtn");
-    if (!installBtn) return;
-
-    if (!isPwaInstalled()) {
-        installBtn.style.display = "block";
+    if (localStorage.getItem("pwaInstalled") === "yes") {
+        localStorage.removeItem("pwaInstalled");
+        trackEvent("PWA: reinstall available");
     }
+
+    const installBtn = document.getElementById("installBtn");
+    if (installBtn) installBtn.style.display = "inline-flex"; // matches .install-btn, keeps icon and text aligned
 });
 
 // ------------------------------

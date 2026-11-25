@@ -21,7 +21,7 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 | `#pay` UPI card | QR + "Share QR" (`shareUpiQr`: shares QR image + details via `navigator.share` with files, falls back to text-only share, then WhatsApp; event `Click: Share UPI QR`). Each UPI account is a `.upi-account` inner card; share text is built from those cards, so edit details only in `index.html` | `index.html`, `script.js` |
 | `#pay` Bank card | `<details id="bankCard" class="card card-collapse">`; `script.js` opens it on load only at ≥720px, so phones see it collapsed | `index.html`, `script.js` |
 | `#refer` | Collapsed by default (`<details class="section-collapse">`, title row toggles). One card: EN/বাংলা toggle (defaults to site language) + full message preview + WhatsApp / `navigator.share` buttons. Texts in `referMessages`; events still `Click: Refer <English\|Bengali> <Whatsapp\|Native>` | `script.js` |
-| `#contact` | Pranab Mondal call/WhatsApp/Share (`shareContact` reads `#contactName`/`#contactNumber`; event `Click: Share Contact`) + new-shop sign-up (`#signupLink`, text set per language) | `index.html`, `language.js` |
+| `#contact` | Avatar + name/number row; Call + WhatsApp side by side, Share Contact full width below (`.contact-actions` 2-col grid) (`shareContact` reads `#contactName`/`#contactNumber`; event `Click: Share Contact`) + new-shop sign-up (`#signupLink`, text set per language) | `index.html`, `language.js` |
 
 SEO: meta description, Open Graph tags, `LocalBusiness` JSON-LD in `<head>`. Fonts: Poppins (Latin) + Hind Siliguri (Bengali).
 
