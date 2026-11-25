@@ -255,8 +255,11 @@
             </div>
 
             <!-- Bank transfer -->
-            <div class="card">
-                <h3 class="card-title"><i class="fa-solid fa-building-columns"></i><span data-translate="bank_title"></span></h3>
+            <details id="bankCard" class="card card-collapse">
+                <summary>
+                    <h3 class="card-title"><i class="fa-solid fa-building-columns"></i><span data-translate="bank_title"></span></h3>
+                    <i class="fa-solid fa-chevron-down collapse-chevron" aria-hidden="true"></i>
+                </summary>
 
                 <div class="details-list">
                     <div class="details-row">
@@ -283,7 +286,7 @@
                         <button type="button" class="copy-icon" aria-label="Copy" onclick="copyToClipboard('ifsc')"><i class="fa-regular fa-copy"></i></button>
                     </div>
                 </div>
-            </div>
+            </details>
         </div>
     </section>
 
@@ -332,6 +335,9 @@
                 <button type="button" class="btn btn-outline" onclick="shareReferNative()">
                     <i class="fa-solid fa-share-nodes"></i><span data-translate="share_btn"></span>
                 </button>
+                <button type="button" class="btn btn-outline" onclick="copyReferMessage()">
+                    <i class="fa-regular fa-copy"></i><span data-translate="copy_btn"></span>
+                </button>
             </div>
         </div>
         </details>
@@ -342,8 +348,8 @@
         <div class="contact-grid">
             <div class="card">
                 <h2 id="contactTitle" class="card-title" data-translate="contact_title"></h2>
-                <p class="contact-name">Pranab Mondal</p>
-                <p class="muted">+91 97340 75801</p>
+                <p id="contactName" class="contact-name">Pranab Mondal</p>
+                <p id="contactNumber" class="muted">+91 97340 75801</p>
                 <div class="share-actions">
                     <a href="tel:+919734075801" class="btn btn-primary">
                         <i class="fa-solid fa-phone"></i><span data-translate="call"></span>
@@ -351,6 +357,9 @@
                     <a href="https://wa.me/919734075801" target="_blank" rel="noopener" class="btn btn-whatsapp">
                         <i class="fa-brands fa-whatsapp"></i><span data-translate="whatsapp"></span>
                     </a>
+                    <button type="button" class="btn btn-outline" onclick="shareContact()">
+                        <i class="fa-solid fa-share-nodes"></i><span data-translate="share_contact_btn"></span>
+                    </button>
                 </div>
             </div>
 

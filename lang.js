@@ -82,6 +82,8 @@ const translations = {
         share_msg_lang: "Message language",
         share_wa: "WhatsApp",
         share_btn: "Share",
+        copy_btn: "Copy",
+        share_contact_btn: "Share Contact",
 
         // Contact / sign-up
         contact_title: "Contact us",
@@ -89,7 +91,7 @@ const translations = {
         whatsapp: "WhatsApp",
         signup_title: "New shop?",
         signup_desc: "Message us to register your shop.",
-        signup: "Register on WhatsApp",
+        signup: "Onboard with us",
 
         install_btn: "Install app",
         site_footer: "© 2026 Mondal Brothers."
@@ -174,6 +176,8 @@ const translations = {
         share_msg_lang: "মেসেজের ভাষা",
         share_wa: "WhatsApp",
         share_btn: "শেয়ার",
+        copy_btn: "কপি",
+        share_contact_btn: "কন্টাক্ট শেয়ার",
 
         // Contact / sign-up
         contact_title: "যোগাযোগ",
@@ -181,7 +185,7 @@ const translations = {
         whatsapp: "WhatsApp",
         signup_title: "নতুন দোকান?",
         signup_desc: "দোকান রেজিস্টার করতে আমাদের মেসেজ করুন।",
-        signup: "WhatsApp-এ রেজিস্টার করুন",
+        signup: "আমাদের সাথে যুক্ত হন",
 
         install_btn: "অ্যাপ ইনস্টল করুন",
         site_footer: "© ২০২৬ মন্ডল ব্রাদার্স।"

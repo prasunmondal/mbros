@@ -89,6 +89,11 @@ function shareReferOnWhatsApp() {
   window.open(`https://wa.me/?text=${encodeURIComponent(referMessages[referLang])}`, "_blank");
 }
 
+function copyReferMessage() {
+  trackEvent(`Click: Refer ${referLangNames[referLang]} Copy`);
+  navigator.clipboard.writeText(referMessages[referLang]).then(() => showToast(tr("copied")));
+}
+
 function shareReferNative() {
   trackEvent(`Click: Refer ${referLangNames[referLang]} Native`);
   if (navigator.share) {
@@ -123,6 +128,23 @@ async function shareUpiQr() {
   if (file && navigator.canShare?.({ files: [file] })) {
     navigator.share({ title: "Mondal Brothers", text, files: [file] }).catch(() => {});
   } else if (navigator.share) {
+    navigator.share({ title: "Mondal Brothers", text }).catch(() => {});
+  } else {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  }
+}
+
+// Bank details start collapsed on phones, open on wider screens (matches the 720px layout breakpoint)
+document.getElementById("bankCard").open = window.matchMedia("(min-width: 720px)").matches;
+
+// Shares the contact shown in the Contact card
+function shareContact() {
+  trackEvent("Click: Share Contact");
+  const name = document.getElementById("contactName").textContent.trim();
+  const number = document.getElementById("contactNumber").textContent.trim();
+  const text = `Mondal Brothers\n${name}\n${number}`;
+
+  if (navigator.share) {
     navigator.share({ title: "Mondal Brothers", text }).catch(() => {});
   } else {
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
