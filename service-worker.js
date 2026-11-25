@@ -1,6 +1,6 @@
 // Bump CACHE_NAME when the file list changes. Content updates no longer need a bump:
 // requests go network-first, so the cache is only an offline fallback.
-const CACHE_NAME = "mb-poultry-cache-v10";
+const CACHE_NAME = "mb-poultry-cache-v11";
 const urlsToCache = [
   "./",
   "./index.html",
@@ -11,11 +11,6 @@ const urlsToCache = [
   "./local-name-storage.js",
   "./lang.js",
   "./language.js",
-
-  "./retail-calculator/retail-calculator.html",
-  "./retail-calculator/retail-calculator-script.js",
-  "./retail-calculator/retail-calculator.css",
-  "./retail-calculator/sales-report.js",
 
   "./images/payment-qr.jpeg",
   "./images/icon-192.jpg",

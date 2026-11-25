@@ -714,12 +714,17 @@ input:focus {
   transform: translate(-50%, 0);
 }
 
+/* Odd tile count (calculator tile disabled): last tile spans the row on phones */
+.quick-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 /* -------------------- LARGER SCREENS -------------------- */
 @media (min-width: 720px) {
   .hero-inner { padding-top: 72px; padding-bottom: 80px; }
+  .quick-tile:last-child:nth-child(odd) { grid-column: auto; }
   .quick { margin-top: -40px; }
   .quick-grid,
   .feature-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 4 when the calculator tile returns */
   .quick-tile { padding: 20px; }
   .pay-grid,
   .share-grid,

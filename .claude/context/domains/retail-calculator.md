@@ -5,6 +5,8 @@ sources: [retail-calculator/retail-calculator.html, retail-calculator/retail-cal
 ---
 # Retail calculator (retail-calculator/)
 
+> **Disabled 2026-11-25:** storefront links are commented out in `index.html`, files removed from the SW precache list, and `vercel.json` redirects `/retail-calculator/*` to `/`. Files are kept; reverse those three steps to re-enable (and set `.quick-grid` back to 4 columns in `style.css`).
+
 ## Purpose
 Counter tool for retail shopkeepers: set per-product rates once, then convert kg ↔ amount per sale, log sales on-device, view daily summaries, export PDFs. Builds goodwill/brand presence; no data leaves the device except telemetry events.
 

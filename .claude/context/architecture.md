@@ -53,7 +53,7 @@ CDN assets are not precached → icons/PDF export may fail offline.
 
 ## Deployment
 <!-- status: VERIFIED 2026-11-25 -->
-Vercel project `mbros` (static, no build) → production `https://mbros.vercel.app`. Deploy with `npx vercel deploy --prod` from the repo root (linked via git-ignored `.vercel/`). Pushing to git does not auto-deploy unless the GitHub repo is connected in the Vercel dashboard. `vercel.json` sets `Cache-Control: no-cache` on `service-worker.js` so cache bumps reach clients; `.vercelignore` keeps `.claude`, `.idea`, `code-sync`, `scripts`, `CLAUDE.md`, `README.md` off the site. Repo: `github.com/prasunmondal/mbros`. The old GitHub Pages workflow was deleted in `4c9eeaf` (2025-12-14). Public short link: `https://tinyurl.com/mondalbros`.
+Vercel project `mbros` (static, no build) → production `https://mbros.vercel.app`. Deploy with `npx vercel deploy --prod` from the repo root (linked via git-ignored `.vercel/`). Pushing to git does not auto-deploy unless the GitHub repo is connected in the Vercel dashboard. `vercel.json` sets `Cache-Control: no-cache` on `service-worker.js` so cache bumps reach clients; `vercel.json` also redirects `/retail-calculator/*` to `/` (temporary, calculator disabled 2026-11-25). `.vercelignore` keeps `.claude`, `.idea`, `code-sync`, `scripts`, `CLAUDE.md`, `README.md` off the site. Repo: `github.com/prasunmondal/mbros`. The old GitHub Pages workflow was deleted in `4c9eeaf` (2025-12-14). Public short link: `https://tinyurl.com/mondalbros`.
 
 ## Related
 ADR-001, ADR-003, ADR-005, `known-issues.md`

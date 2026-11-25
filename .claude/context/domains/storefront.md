@@ -13,11 +13,11 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 |---|---|---|
 | Sticky top bar | Logo, EN/বাং switch (`.lang-opt`, `.active`), call icon | `index.html`, `language.js` |
 | Hero | Headline, "Order on WhatsApp" (scrolls to `#order`), call button | `index.html` |
-| Quick actions | 4 tiles: order, pre-book (opens occasion tab), pay, retail calculator | `index.html` |
+| Quick actions | 3 tiles: order, pre-book (opens occasion tab), pay. Calculator tile commented out (disabled 2026-11-25) | `index.html` |
 | Why us | 4 feature cards. Copy limited to claims the business already makes (quality, fair price, on-time, computerised accounts) | `index.html` |
 | `#order` | Tabbed card (`showOrderTab('tomorrow'|'occasion')`). Tomorrow: `#orderForm` requires kg or pieces (`#qtyError`), sends "Hello, I am {name}. I want to order {qty}." to `wa.me/{whatsappNumber}`. Occasion: `sendOccasionBooking()`; `#occDate` min = tomorrow | `script.js` |
 | `#pay` | UPI card (QR, `payViaUpiSmart` with optional amount, rejects > ₹1,00,000) + bank card; values copy via `.copyable` click or copy buttons | `script.js` |
-| Calculator promo | Links to `retail-calculator/` | `index.html` |
+| Calculator promo | Commented out (disabled 2026-11-25); links to `retail-calculator/` | `index.html` |
 | `#refer` | EN/BN share via WhatsApp or `navigator.share` (text duplicated per function) | `script.js` |
 | `#contact` | Pranab Mondal call/WhatsApp + new-shop sign-up (`#signupLink`, text set per language) | `index.html`, `language.js` |
 
