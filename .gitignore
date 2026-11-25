@@ -1,1 +1,5 @@
 /.idea
+.vercel
+
+.vercel
+.env*

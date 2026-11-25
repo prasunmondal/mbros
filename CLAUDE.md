@@ -27,7 +27,7 @@ for f in $(git ls-files '*.js'); do node --check "$f" || echo "FAIL $f"; done   
 bash scripts/check-context.sh                 # flag stale knowledge files
 ```
 
-Deploy: pushing `main` publishes via GitHub Pages (mechanism unverified — see `.claude/context/architecture.md#deployment`).
+Deploy: `npx vercel deploy --prod` → https://mbros.vercel.app (see `.claude/context/architecture.md#deployment`).
 
 ## Module map
 

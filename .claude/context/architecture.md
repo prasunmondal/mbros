@@ -1,7 +1,7 @@
 ---
 status: VERIFIED
-last_verified: 2026-10-30
-sources: [index.html, retail-calculator/retail-calculator.html, service-worker.js, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, local-name-storage.js]
+last_verified: 2026-11-25
+sources: [index.html, retail-calculator/retail-calculator.html, service-worker.js, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, local-name-storage.js, vercel.json, .vercelignore]
 ---
 # Architecture
 
@@ -52,8 +52,8 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 CDN assets are not precached → icons/PDF export may fail offline.
 
 ## Deployment
-<!-- status: NEEDS_REVIEW -->
-Repo `github.com/prasunmondal/mondalbrothers`, branch `main`. A GitHub Pages Actions workflow (`.github/workflows/static.yml`, uploading `.`) existed until commit `4c9eeaf` (2025-12-14) deleted it. Current publishing mechanism (Pages "deploy from branch"? custom domain?) is **unverified** — confirm with the owner and update this section. Public short link: `https://tinyurl.com/mondalbros`.
+<!-- status: VERIFIED 2026-11-25 -->
+Vercel project `mbros` (static, no build) → production `https://mbros.vercel.app`. Deploy with `npx vercel deploy --prod` from the repo root (linked via git-ignored `.vercel/`). Pushing to git does not auto-deploy unless the GitHub repo is connected in the Vercel dashboard. `vercel.json` sets `Cache-Control: no-cache` on `service-worker.js` so cache bumps reach clients; `.vercelignore` keeps `.claude`, `.idea`, `code-sync`, `scripts`, `CLAUDE.md`, `README.md` off the site. Repo: `github.com/prasunmondal/mbros`. The old GitHub Pages workflow was deleted in `4c9eeaf` (2025-12-14). Public short link: `https://tinyurl.com/mondalbros`.
 
 ## Related
 ADR-001, ADR-003, ADR-005, `known-issues.md`
