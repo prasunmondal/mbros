@@ -46,11 +46,10 @@ function renderDeliveryStatus() {
     const done = row.status === "done";
     const percent = done ? 100 : Math.max(0, Math.min(100, Number(row.progressPercent) || 0));
     const started = formatStatusTime(row.firstDeliveryTime);
-    const finished = formatStatusTime(row.lastDeliveryTime) || formatStatusTime(row.updatedAt);
     const late = String(row.note || "").trim().toLowerCase() === "late";
 
     let line;
-    if (done) line = finished ? tr("delivery_done_by", { time: finished }) : tr("delivery_done");
+    if (done) line = tr("delivery_done"); // no times once done: the box only invites the next order
     else if (late) line = tr("delivery_late");
     else line = started ? tr("delivery_running_since", { time: started }) : tr("delivery_running");
 
@@ -60,7 +59,7 @@ function renderDeliveryStatus() {
     document.getElementById("deliveryProgressLabel").textContent = tr("delivery_progress", { percent });
     document.getElementById("deliveryProgressFill").style.width = `${percent}%`;
     document.getElementById("deliveryProgress").setAttribute("aria-valuenow", percent);
-    const updated = formatStatusTime(row.updatedAt);
+    const updated = done ? "" : formatStatusTime(row.updatedAt);
     document.getElementById("deliveryStatusUpdated").textContent = updated ? tr("delivery_updated", { time: updated }) : "";
     box.hidden = false;
 }

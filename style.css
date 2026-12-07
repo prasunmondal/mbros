@@ -296,7 +296,13 @@ button { font: inherit; cursor: pointer; }
 .delivery-status-line { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--ink); }
 .delivery-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--whatsapp); flex: none; animation: delivery-pulse 1.6s ease-in-out infinite; }
 .delivery-status.is-late .delivery-status-dot { background: var(--gold-deep); }
-.delivery-status.is-done .delivery-status-dot { animation: none; }
+.delivery-status-tick { display: none; width: 20px; height: 20px; border-radius: 50%; background: var(--whatsapp); color: #fff; font-size: 0.7rem; flex: none; align-items: center; justify-content: center; }
+.delivery-status.is-done .delivery-status-dot { display: none; }
+.delivery-status.is-done .delivery-status-tick { display: inline-flex; }
+.delivery-next-order { display: none; margin-top: 8px; font-weight: 600; color: var(--whatsapp-dark); text-decoration: none; }
+.delivery-status.is-done .delivery-next-order { display: inline-block; }
+.delivery-status.is-done .delivery-progress,
+.delivery-status.is-done #deliveryProgressLabel { display: none; } /* done: the order link replaces the bar */
 .delivery-progress { height: 8px; margin: 10px 0 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
 .delivery-progress-fill { display: block; height: 100%; width: 0; background: var(--whatsapp); border-radius: inherit; transition: width 0.6s ease; }
 .delivery-status-meta { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
