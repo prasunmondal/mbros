@@ -12,7 +12,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 - `index.html`: `script.js` → `local-name-storage.js` → `log-worker.js` → `pwa-installation.js` → `lang.js` → `language.js`
 - `retail-calculator.html`: `../local-name-storage.js` → jsPDF (CDN) → `retail-calculator-script.js` → `../log-worker.js` → `../pwa-installation.js` → `sales-report.js` → `../lang.js` → `../language.js`
 
-`trackEvent` (log-worker.js) is called from scripts loaded before it; that works only because calls happen on user events after load. `log-worker.js` itself starts the visit and wires its observers when it loads, so it must stay after the page markup.
+`trackEvent` (log-worker.js) is called from scripts loaded before it; that works only because calls happen on user events after load. `log-worker.js` itself logs `page_view` and wires its observers when it loads, so it must stay after the page markup.
 
 ## i18n
 - `lang.js` defines global `translations = { en: {...}, bn: {...} }` holding keys for **both** pages.
@@ -36,7 +36,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 | `selectedType` | retail-calculator-script.js | Last chosen product type |
 | `salesLog` | sales-report.js | Array of sale records (schema in `domains/retail-calculator.md`) |
 | `usageQueue` | log-worker.js | Pending usage events (ADR-006); old `eventQueue` is deleted on load |
-| `visitorId`, `visitCount`, `sessionId`, `sessionLastSeen`, `visitEventsLogged`, `visitSeconds` | log-worker.js | Visitor/visit identity for usage metrics; events already logged once this visit; visible seconds this visit |
+| `visitorId`, `visitCount`, `sessionId`, `sessionLastSeen` | log-worker.js | Visitor and session identity for usage metrics |
 | `coords`, `user_location` | log-worker.js | Cached GPS/IP location |
 | `pwaInstalled` | pwa-installation.js | `yes` once installed; cleared (and `PWA: reinstall available` tracked) when `beforeinstallprompt` fires, since that means it was uninstalled |
 

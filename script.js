@@ -71,17 +71,17 @@ function setReferLang(lang) {
 setReferLang(referLang);
 
 function shareReferOnWhatsApp() {
-  trackOncePerVisit("refer_share", `whatsapp/${referLang}`);
+  trackEvent("refer_share", `whatsapp/${referLang}`);
   window.open(`https://wa.me/?text=${encodeURIComponent(referMessages[referLang])}`, "_blank");
 }
 
 function copyReferMessage() {
-  trackOncePerVisit("refer_share", `copy/${referLang}`);
+  trackEvent("refer_share", `copy/${referLang}`);
   navigator.clipboard.writeText(referMessages[referLang]).then(() => showToast(tr("copied")));
 }
 
 function shareReferNative() {
-  trackOncePerVisit("refer_share", `native/${referLang}`);
+  trackEvent("refer_share", `native/${referLang}`);
   if (navigator.share) {
     navigator.share({ title: "Mondal Brothers", text: referMessages[referLang] });
   } else {
@@ -107,7 +107,7 @@ function getUpiShareText() {
 }
 
 async function shareUpiQr() {
-  trackOncePerVisit("upi_qr_share");
+  trackEvent("upi_qr_share");
   const text = getUpiShareText();
   const file = await upiQrFile;
 
@@ -125,7 +125,7 @@ document.getElementById("bankCard").open = window.matchMedia("(min-width: 720px)
 
 // Shares the contact shown in the Contact card
 function shareContact() {
-  trackOncePerVisit("contact_share");
+  trackEvent("contact_share");
   const name = document.getElementById("contactName").textContent.trim();
   const number = document.getElementById("contactNumber").textContent.trim();
   const text = `Mondal Brothers\n${name}\n${number}`;
@@ -139,7 +139,7 @@ function shareContact() {
 
 function copyToClipboard(elementId) {
   const text = document.getElementById(elementId).innerText;
-  trackOncePerVisit("copy_detail", elementId);
+  trackEvent("copy_detail", elementId);
   navigator.clipboard.writeText(text).then(() => showToast(tr("copied_value", { text })));
 }
 
@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".copyable").forEach(item => {
     item.addEventListener("click", () => {
       const text = item.textContent.trim();
-      trackOncePerVisit("copy_detail", item.id);
+      trackEvent("copy_detail", item.id);
       navigator.clipboard.writeText(text).then(() => showToast(tr("copied_value", { text })));
     });
   });

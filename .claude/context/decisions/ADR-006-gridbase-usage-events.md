@@ -21,7 +21,6 @@ ADR-004's tracker sent one free-text `action` per event to a custom Apps Script 
 
 ## Constraints for future work
 - Add an event field: append it to `USAGE_COLUMNS` (end of list), then re-run the setup script.
-- Keep volume low (owner, 2026-12-07): repeatable taps go through `trackOncePerVisit`; no per-load or per-scroll events.
 - `detail` must stay text (Sheets would turn "5" or a date into another type, and QUERY drops minority types). Numbers to sum go in `value`.
 - New personal fields or recipients still need owner sign-off (ADR-004 rule).
 - Moving to a safer deployment: change `GRIDBASE_URL` only.

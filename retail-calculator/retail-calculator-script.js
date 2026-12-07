@@ -175,7 +175,7 @@ function saveAndClearKgAmount() {
     document.getElementById("amount").value = "";
 
     focusKg();
-    trackOncePerVisit("rcalc_sale_saved", window.currentType, amount);
+    trackEvent("rcalc_sale_saved", window.currentType, amount);
     hideReportIfOpen();
 }
 
@@ -185,6 +185,7 @@ function clearKgAmount() {
   document.getElementById("kg").value = "";
   document.getElementById("amount").value = "";
   focusKg();
+  trackEvent("rcalc_cleared");
 }
 
 
@@ -375,5 +376,5 @@ async function downloadPdf(type) {
 
     doc.save(fileName);
 
-    trackOncePerVisit("rcalc_pdf_download", type);
+    trackEvent("rcalc_pdf_download", type);
 }
