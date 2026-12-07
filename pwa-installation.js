@@ -34,7 +34,7 @@ function updateInstallButton() {
 window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    trackEvent("pwa_prompt_available");
+    trackOncePerVisit("pwa_prompt_available");
 
     if (localStorage.getItem("pwaInstalled") === "yes") {
         localStorage.removeItem("pwaInstalled");

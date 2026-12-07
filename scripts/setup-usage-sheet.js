@@ -58,8 +58,7 @@ const METRICS = [
     ['New visitors', s => uniqueWhere('visitorId', s, `${col('isNewVisitor')}=TRUE`)],
     ['Returning visitors', s => uniqueWhere('visitorId', s, `${col('visitNumber')}>1`)],
     ['Visits', s => uniqueWhere('sessionId', s)],
-    ['Page views', s => countEvent('page_view', s)],
-    ['Visits that saw the order form', s => uniqueWhere('sessionId', s, `${col('event')}="section_view"`, `${col('detail')}="order"`)],
+    ['Visits that saw the order form', s => uniqueWhere('sessionId', s, `${col('event')}="order_form_view"`)],
     ['Visits that sent an order', s => uniqueWhere('sessionId', s, `${col('event')}="order_sent"`)],
     ['Order conversion (visits → order)', (s, c) => `=IFERROR(ROUND(${c('Visits that sent an order')}/${c('Visits')}*100, 1)&"%", "-")`],
     ['Order form → order', (s, c) => `=IFERROR(ROUND(${c('Visits that sent an order')}/${c('Visits that saw the order form')}*100, 1)&"%", "-")`],
@@ -78,7 +77,9 @@ const METRICS = [
     ['App installs', s => countEvent('pwa_installed', s)],
     ['Visits from installed app', s => uniqueWhere('sessionId', s, `${col('standalone')}=TRUE`)],
     ['Visitors on mobile', s => uniqueWhere('visitorId', s, `${col('device')}="mobile"`)],
-    ['Avg minutes per visit', (s, c) => `=IFERROR(ROUND(SUMIFS(${col('value')}, ${col('event')}, "page_hide", ${col('eventDate')}, ">="&${s})/60/${c('Visits')}, 1), 0)`],
+    // A visit row's value is its visible seconds; blank until the page is first hidden
+    ['Avg minutes per visit', s => `=IFERROR(ROUND(AVERAGEIFS(${col('value')}, ${col('event')}, "visit", ${col('eventDate')}, ">="&${s}, ${col('value')}, ">0")/60, 1), 0)`],
+    ['Total minutes on site', s => `=ROUND(SUMIFS(${col('value')}, ${col('event')}, "visit", ${col('eventDate')}, ">="&${s})/60)`],
 ];
 
 const windowKeys = Object.keys(WINDOWS);
@@ -95,11 +96,11 @@ const dashboardRows = METRICS.map(([metric, formula]) => {
 const L = letter;
 const last30 = `"&TEXT(TODAY()-29, "yyyy-mm-dd")&"`;
 const REPORTS = {
-    daily: `=QUERY(${allData}, "select ${L('eventDate')}, count(${L('event')}) where ${L('eventDate')} is not null and ${L('event')} matches 'page_view|order_sent|prebook_sent|call_click|whatsapp_click|upi_pay_click|refer_share' group by ${L('eventDate')} pivot ${L('event')} order by ${L('eventDate')} desc", 1)`,
+    daily: `=QUERY(${allData}, "select ${L('eventDate')}, count(${L('event')}) where ${L('eventDate')} is not null and ${L('event')} matches 'visit|order_form_view|order_sent|prebook_sent|call_click|whatsapp_click|upi_pay_click' group by ${L('eventDate')} pivot ${L('event')} order by ${L('eventDate')} desc", 1)`,
     customers: `=QUERY(${allData}, "select ${L('name')}, ${L('shop')}, max(${L('visitNumber')}), max(${L('eventTime')}), count(${L('event')}) where ${L('name')} <> '' or ${L('shop')} <> '' group by ${L('name')}, ${L('shop')} order by max(${L('eventTime')}) desc label max(${L('visitNumber')}) 'visits', max(${L('eventTime')}) 'last seen', count(${L('event')}) 'events'", 1)`,
     orders: `=QUERY(${allData}, "select ${L('eventDate')}, ${L('name')}, ${L('shop')}, count(${L('event')}), sum(${L('value')}) where ${L('event')} = 'order_sent' group by ${L('eventDate')}, ${L('name')}, ${L('shop')} order by ${L('eventDate')} desc label count(${L('event')}) 'orders', sum(${L('value')}) 'kg'", 1)`,
-    features: `=QUERY(${allData}, "select ${L('event')}, ${L('detail')}, count(${L('eventTime')}) where ${L('eventDate')} >= date '${last30}' and ${L('event')} <> 'page_hide' group by ${L('event')}, ${L('detail')} order by count(${L('eventTime')}) desc label count(${L('eventTime')}) 'times (30 days)'", 1)`,
-    traffic: `=QUERY(${allData}, "select ${L('source')}, ${L('device')}, ${L('os')}, ${L('standalone')}, count(${L('eventTime')}) where ${L('event')} = 'page_view' and ${L('eventDate')} >= date '${last30}' group by ${L('source')}, ${L('device')}, ${L('os')}, ${L('standalone')} order by count(${L('eventTime')}) desc label ${L('standalone')} 'installed app', count(${L('eventTime')}) 'page views (30 days)'", 1)`,
+    features: `=QUERY(${allData}, "select ${L('event')}, ${L('detail')}, count(${L('eventTime')}) where ${L('eventDate')} >= date '${last30}' and ${L('event')} <> 'visit' group by ${L('event')}, ${L('detail')} order by count(${L('eventTime')}) desc label count(${L('eventTime')}) 'times (30 days)'", 1)`,
+    traffic: `=QUERY(${allData}, "select ${L('source')}, ${L('device')}, ${L('os')}, ${L('standalone')}, count(${L('eventTime')}) where ${L('event')} = 'visit' and ${L('eventDate')} >= date '${last30}' group by ${L('source')}, ${L('device')}, ${L('os')}, ${L('standalone')} order by count(${L('eventTime')}) desc label ${L('standalone')} 'installed app', count(${L('eventTime')}) 'visits (30 days)'", 1)`,
 };
 
 /* ---------- GridBase calls ---------- */

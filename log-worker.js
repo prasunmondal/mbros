@@ -13,6 +13,9 @@ const USAGE_COLUMNS = [
 ];
 
 const USAGE_QUEUE_KEY = "usageQueue";
+const VISIT_EVENTS_KEY = "visitEventsLogged"; // events already logged this visit by trackOncePerVisit
+const VISIT_SECONDS_KEY = "visitSeconds";      // visible seconds so far this visit, stored in the visit row's value
+let visibleSince = document.visibilityState === "visible" ? Date.now() : null;
 const MAX_QUEUED_EVENTS = 500;
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 const userNameCacheKey = "customerName";
@@ -32,18 +35,24 @@ function getVisitorId() {
     return id;
 }
 
-// A session ends after 30 min without events; each new session counts as one visit
-function getSessionId() {
-    const now = Date.now();
-    let id = localStorage.getItem("sessionId");
+// A visit (session) ends after 30 min without page activity
+function isSessionExpired() {
     const lastSeen = Number(localStorage.getItem("sessionLastSeen")) || 0;
-    if (!id || now - lastSeen > SESSION_IDLE_MS) {
-        id = crypto.randomUUID();
-        localStorage.setItem("sessionId", id);
+    return !localStorage.getItem("sessionId") || Date.now() - lastSeen > SESSION_IDLE_MS;
+}
+
+// Starts a visit with one `visit` row if the last one expired, else keeps it alive
+function ensureVisit() {
+    if (isSessionExpired()) {
+        localStorage.setItem("sessionId", crypto.randomUUID());
         localStorage.setItem("visitCount", String(getVisitNumber() + 1));
+        localStorage.removeItem(VISIT_EVENTS_KEY);
+        localStorage.setItem(VISIT_SECONDS_KEY, "0");
+        if (visibleSince !== null) visibleSince = Date.now(); // time before this visit belongs to the last one
+        localStorage.setItem("sessionLastSeen", String(Date.now()));
+        queueEvent("visit", document.title, "");
     }
-    localStorage.setItem("sessionLastSeen", String(now));
-    return id;
+    localStorage.setItem("sessionLastSeen", String(Date.now()));
 }
 
 function getVisitNumber() {
@@ -124,10 +133,25 @@ initLocation(); // start async silently
 /* --------------------------
    TRACK EVENT
    event: snake_case name (see telemetry.md); detail: short text; value: a number to sum or average.
-   Queues synchronously, so an event logged as the page hides is in that flush; location is whatever is cached so far.
+   trackEvent logs every call: use it for orders, payments and other rare or value-bearing events.
+   trackOncePerVisit logs the first (event, detail) of a visit: use it for taps people repeat.
 --------------------------- */
 function trackEvent(event, detail = "", value = "") {
-    const sessionId = getSessionId();
+    ensureVisit();
+    queueEvent(event, detail, value);
+}
+
+function trackOncePerVisit(event, detail = "", value = "") {
+    ensureVisit();
+    const key = `${event}|${detail}`;
+    const logged = JSON.parse(localStorage.getItem(VISIT_EVENTS_KEY) || "[]");
+    if (logged.includes(key)) return;
+    localStorage.setItem(VISIT_EVENTS_KEY, JSON.stringify([...logged, key]));
+    queueEvent(event, detail, value);
+}
+
+// Queues synchronously; location is whatever is cached so far
+function queueEvent(event, detail, value) {
     const visitNumber = getVisitNumber();
     const istTime = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }); // yyyy-MM-dd HH:mm:ss
 
@@ -139,7 +163,7 @@ function trackEvent(event, detail = "", value = "") {
         value,
         page: location.pathname.split("/").pop() || "index.html",
         visitorId: getVisitorId(),
-        sessionId,
+        sessionId: localStorage.getItem("sessionId"),
         visitNumber,
         isNewVisitor: visitNumber === 1,
         name: localStorage.getItem(userNameCacheKey) || "",
@@ -185,31 +209,22 @@ async function prepareUsageWorksheet(error) {
 
 let flushInFlight = false; // an overlapping flush would send the same queued events twice
 
-async function flushEvents(useBeacon = false) {
+async function flushEvents() {
     if (flushInFlight) return;
     const queue = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
     if (queue.length === 0) return;
 
     const insert = [buildOperation("INSERT", { rows: queue })];
+    flushInFlight = true;
     try {
-        if (useBeacon) {
-            // Page is going away: the reply can't be read, so the batch counts as sent once queued
-            if (!navigator.sendBeacon(GRIDBASE_URL, JSON.stringify({ requestId: crypto.randomUUID(), operations: insert }))) {
-                return;
-            }
-        } else {
-            flushInFlight = true;
-            try {
-                await postToGridBase(insert);
-            } catch (e) {
-                if (!/Worksheet not found|Unknown column/i.test(e.message)) throw e;
-                await prepareUsageWorksheet(e);
-                await postToGridBase(insert);
-            }
+        try {
+            await postToGridBase(insert);
+        } catch (e) {
+            if (!/Worksheet not found|Unknown column/i.test(e.message)) throw e;
+            await prepareUsageWorksheet(e);
+            await postToGridBase(insert);
         }
-        // Remove only the events that were sent; new ones may have been queued meanwhile
-        const latest = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
-        localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(latest.slice(queue.length)));
+        removeSentEvents(queue.length);
     } catch (e) {
         console.warn("Usage events not sent, will retry:", e);
     } finally {
@@ -217,40 +232,86 @@ async function flushEvents(useBeacon = false) {
     }
 }
 
+// Removes only the events that were sent; new ones may have been queued meanwhile
+function removeSentEvents(count) {
+    const latest = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
+    localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(latest.slice(count)));
+}
+
+// Adds the visible time since the last check to this visit; an untouched screen counts at most 30 min
+function recordVisibleTime() {
+    if (visibleSince === null) return;
+    const lastSeen = Number(localStorage.getItem("sessionLastSeen")) || Date.now();
+    const end = Math.min(Date.now(), lastSeen + SESSION_IDLE_MS);
+    if (end > visibleSince) {
+        const total = (Number(localStorage.getItem(VISIT_SECONDS_KEY)) || 0) + Math.round((end - visibleSince) / 1000);
+        localStorage.setItem(VISIT_SECONDS_KEY, String(total));
+    }
+    visibleSince = Date.now();
+}
+
+// Page hidden (or closing): one beacon with the queued events and this visit's time on site.
+// The time goes into the visit row's value: set in the queue if the row is unsent, else UPDATEd in the sheet.
+// A beacon's reply can't be read, so its events count as sent once the browser accepts it.
+function sendOnPageHide() {
+    recordVisibleTime();
+    visibleSince = null;
+    const sessionId = localStorage.getItem("sessionId");
+    const seconds = Number(localStorage.getItem(VISIT_SECONDS_KEY)) || 0;
+
+    const queue = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
+    const visitRow = queue.find(row => row.event === "visit" && row.sessionId === sessionId);
+    if (visitRow) {
+        visitRow.value = seconds;
+        localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(queue));
+    }
+
+    const sendQueue = queue.length > 0 && !flushInFlight;
+    const operations = sendQueue ? [buildOperation("INSERT", { rows: queue })] : [];
+    if (!(visitRow && sendQueue)) {
+        operations.push(buildOperation("UPDATE", {
+            where: [
+                { column: "sessionId", operator: "EQUALS", value: sessionId },
+                { column: "event", operator: "EQUALS", value: "visit" }
+            ],
+            values: { value: seconds }
+        }));
+    }
+    const accepted = navigator.sendBeacon(GRIDBASE_URL, JSON.stringify({ requestId: crypto.randomUUID(), operations }));
+    if (accepted && sendQueue) removeSentEvents(queue.length);
+}
+
 /* --------------------------
-   AUTOMATIC EVENTS
+   AUTOMATIC EVENTS (kept few: one `visit` row per visit carrying time on site, repeated taps once per visit)
 --------------------------- */
-let visibleSince = Date.now();
+ensureVisit();
 
-trackEvent("page_view", document.title);
-
-// Seconds the page was visible, logged each time it is hidden; their sum per session is time on site
+// Coming back to the tab after 30 min idle starts a new visit; leaving sends events and time on site
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
         visibleSince = Date.now();
-        return;
+        ensureVisit();
+    } else {
+        sendOnPageHide();
     }
-    trackEvent("page_hide", "", Math.round((Date.now() - visibleSince) / 1000));
-    flushEvents(true);
 });
 
-// First time each section scrolls into view in this page load: the funnel's "saw the order form" step
-const seenSections = new Set();
-const sectionObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-        const id = entry.target.id;
-        if (entry.isIntersecting && !seenSections.has(id)) {
-            seenSections.add(id);
-            trackEvent("section_view", id);
-            sectionObserver.unobserve(entry.target);
+// The order form scrolled into view: the funnel step between a visit and an order
+const orderSection = document.getElementById("order");
+if (orderSection) {
+    const orderObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+            trackOncePerVisit("order_form_view");
+            orderObserver.disconnect();
         }
-    });
-}, { threshold: 0.4 });
-document.querySelectorAll("main section[id]").forEach(section => sectionObserver.observe(section));
+    }, { threshold: 0.4 });
+    orderObserver.observe(orderSection);
+}
 
-// Calls, WhatsApp links, in-page navigation, language buttons and opened collapsible cards,
-// tagged with the area they are in (section id, else its last class, e.g. "hero", "quick")
+// Any tap keeps the visit alive; calls, WhatsApp links, language buttons and opened cards are logged
+// once per visit, tagged with the area they are in (section id, else its last class, e.g. "hero")
 document.addEventListener("click", e => {
+    ensureVisit();
     const target = e.target.closest("a, .lang-opt, summary");
     if (!target) return;
     const where = target.closest("section, header, footer");
@@ -259,12 +320,11 @@ document.addEventListener("click", e => {
 
     if (target.tagName === "SUMMARY") {
         const details = target.parentElement;
-        if (!details.open) trackEvent("expand", details.id || area); // about to open
+        if (!details.open) trackOncePerVisit("expand", details.id || area); // about to open
     }
-    else if (target.classList.contains("lang-opt")) trackEvent("lang_switch", target.dataset.lang);
-    else if (href.startsWith("tel:")) trackEvent("call_click", area);
-    else if (href.includes("wa.me")) trackEvent("whatsapp_click", target.id || area);
-    else if (href.startsWith("#")) trackEvent("nav_click", `${area}→${target.dataset.trackAs || href.slice(1)}`);
+    else if (target.classList.contains("lang-opt")) trackOncePerVisit("lang_switch", target.dataset.lang);
+    else if (href.startsWith("tel:")) trackOncePerVisit("call_click", area);
+    else if (href.includes("wa.me")) trackOncePerVisit("whatsapp_click", target.id || area);
 });
 
 /* --------------------------
