@@ -94,6 +94,7 @@ const translations = {
         signup: "Onboard with us",
 
         install_btn: "Install app",
+        order_delivery_btn: "Order / Delivery",
         site_footer: "© 2026 Mondal Brothers.",
 
         // Messages and alerts built in script.js
@@ -204,6 +205,7 @@ const translations = {
         signup: "আমাদের সাথে যুক্ত হন",
 
         install_btn: "অ্যাপ ইনস্টল করুন",
+        order_delivery_btn: "অর্ডার / ডেলিভারি",
         site_footer: "© ২০২৬ মন্ডল ব্রাদার্স।",
 
         // Messages and alerts built in script.js

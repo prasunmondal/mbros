@@ -295,7 +295,7 @@ document.addEventListener("click", e => {
         if (!details.open) trackEvent("expand", details.id || area); // about to open
     }
     else if (target.classList.contains("lang-opt")) trackEvent("lang_switch", target.dataset.lang);
-    else if (href.startsWith("tel:")) trackEvent("call_click", area);
+    else if (href.startsWith("tel:")) trackEvent("call_click", target.id || area);
     else if (href.includes("wa.me")) trackEvent("whatsapp_click", target.id || area);
     else if (href.startsWith("#")) trackEvent("nav_click", `${area}→${target.dataset.trackAs || href.slice(1)}`);
 });
