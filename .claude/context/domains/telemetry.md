@@ -39,7 +39,7 @@ Visible seconds are summed per page load; hiding the tab pauses the count and ad
 `INSERT` of the queue into the `stats` worksheet (`USAGE_WORKSHEET`) of the `USAGE_SPREADSHEET_ID` spreadsheet (GridBase wire format: `{requestId, operations:[{id, type, spreadsheetId, worksheet, rows}]}`), POSTed as text/plain to `GRIDBASE_URL`. Sends 15 s after load, every 5 min, and by `sendBeacon` when the page is hidden (beacon skipped while a fetch send is in flight). Queue is trimmed only after success (beacon: once queued). On `Worksheet not found` / `Unknown column` the client runs `CREATE_WORKSHEET` / `ADD_COLUMNS` (`skipExisting`) and retries.
 
 ## Reports
-`node scripts/setup-usage-sheet.js` (re-runnable) creates the events worksheet and its columns. Only with `--reports` does it add formula tabs (not created yet; the owner allowed edits to `stats` only): `dashboard` (25 KPIs for today / 7 / 30 days, incl. conversion and time per visit), `daily` (events per day), `customers` (visits, last seen), `orders`, `features`, `traffic`. Formulas use column letters from `USAGE_COLUMNS`; re-run after changing it.
+`node scripts/setup-usage-sheet.js` (re-runnable) creates the events worksheet and its columns. Only with `--reports` does it add formula tabs (not created yet; the owner allowed edits to `stats` only, plus `delivery_status` for ADR-007): `dashboard` (25 KPIs for today / 7 / 30 days, incl. conversion and time per visit), `daily` (events per day), `customers` (visits, last seen), `orders`, `features`, `traffic`. Formulas use column letters from `USAGE_COLUMNS`; re-run after changing it.
 
 ## Location
 GPS via `navigator.geolocation` (prompts user); on denial falls back to `ipapi.co`. Cached in `coords` / `user_location` once; events use whatever is cached.

@@ -1,7 +1,7 @@
 ---
 status: VERIFIED
 last_verified: 2026-12-07
-sources: [index.html, script.js, local-name-storage.js, style.css, lang.js, language.js]
+sources: [index.html, delivery-status.js, script.js, local-name-storage.js, style.css, lang.js, language.js]
 ---
 # Storefront (index.html)
 
@@ -13,6 +13,7 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 |---|---|---|
 | Sticky top bar | Logo, EN/বাং switch (`.lang-opt`, `.active`), call icon | `index.html`, `language.js` |
 | Hero | Headline, "Order on WhatsApp" (scrolls to `#order`), call button | `index.html` |
+| Delivery status (`#deliveryStatus`, under the hero buttons) | Today's status line (running since / late / done by) + overall % bar + "Updated" time, from today's `delivery_status` row written by the MBros app; refreshed every 2 min while visible; hidden when there is no row or the read fails. Never areas or order (ADR-007) | `delivery-status.js` |
 | Quick actions | 3 tiles: order, pre-book (opens occasion tab), pay. Calculator tile commented out (disabled 2026-11-25) | `index.html` |
 | Why us | 4 feature cards. Copy limited to claims the business already makes (quality, fair price, on-time, computerised accounts) | `index.html` |
 | `#order` | Tabbed card (`showOrderTab('tomorrow'|'occasion')`). Tomorrow: `#orderForm` requires kg or pieces (`#qtyError`), sends "Hello, I am {name}. I want to order {qty}." to `wa.me/{whatsappNumber}`. Occasion: `sendOccasionBooking()`; `#occDate` min = tomorrow | `script.js` |

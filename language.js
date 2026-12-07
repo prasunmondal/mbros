@@ -20,6 +20,7 @@ function switchLang(lang){
     });
 
     updateWhatsAppText(lang);
+    document.dispatchEvent(new Event("langchange")); // for text built in JS
 
     document.querySelectorAll(".lang-opt").forEach(el => {
         const active = el.dataset.lang === lang;

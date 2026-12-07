@@ -284,6 +284,25 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 10px 24px rgba(31, 26, 20, 0.25);
 }
 
+/* Today's delivery status under the hero buttons: totals only, never areas or order */
+.delivery-status {
+  margin: 22px auto 0;
+  max-width: 420px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.delivery-status-line { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--ink); }
+.delivery-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--whatsapp); flex: none; animation: delivery-pulse 1.6s ease-in-out infinite; }
+.delivery-status.is-late .delivery-status-dot { background: var(--gold-deep); }
+.delivery-status.is-done .delivery-status-dot { animation: none; }
+.delivery-progress { height: 8px; margin: 10px 0 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.delivery-progress-fill { display: block; height: 100%; width: 0; background: var(--whatsapp); border-radius: inherit; transition: width 0.6s ease; }
+.delivery-status-meta { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
+@keyframes delivery-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .delivery-status-dot, .delivery-progress-fill { animation: none; transition: none; } }
+
 /* -------------------- QUICK ACTIONS -------------------- */
 .quick { margin-top: -26px; }
 

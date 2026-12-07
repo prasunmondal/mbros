@@ -97,6 +97,14 @@
                     <i class="fa-solid fa-phone"></i><span data-translate="order_delivery_btn"></span>
                 </a>
             </div>
+
+            <div id="deliveryStatus" class="delivery-status" aria-live="polite" hidden>
+                <p class="delivery-status-line"><span class="delivery-status-dot" aria-hidden="true"></span><span id="deliveryStatusText"></span></p>
+                <div id="deliveryProgress" class="delivery-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="deliveryProgressLabel">
+                    <span id="deliveryProgressFill" class="delivery-progress-fill"></span>
+                </div>
+                <p class="delivery-status-meta"><span id="deliveryProgressLabel"></span><span id="deliveryStatusUpdated"></span></p>
+            </div>
         </div>
     </section>
 
@@ -407,6 +415,7 @@
 <script src="script.js"></script>
 <script src="local-name-storage.js"></script>
 <script src="log-worker.js"></script>
+<script src="delivery-status.js"></script>
 <script src="pwa-installation.js"></script>
 
 <script src="lang.js"></script>

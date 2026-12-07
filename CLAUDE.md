@@ -38,6 +38,7 @@ Deploy: `npx vercel deploy --prod` → https://mbros.vercel.app (see `.claude/co
 | `retail-calculator/` | Retail calculator page (`retail-calculator-script.js` = calc/rates/PDF, `sales-report.js` = sales log/report, `retail-calculator.css` on top of shared `../style.css`) |
 | `lang.js` (dictionaries) + `language.js` (`switchLang`, `tr(key)` for JS-built strings) | i18n, shared by both pages |
 | `log-worker.js` | Usage events queue → GridBase engine → Google Sheet (`scripts/setup-usage-sheet.js` builds the sheet and report tabs) |
+| `delivery-status.js` | Home-page delivery status + % (reads `delivery_status`, written by the MBros app; ADR-007) |
 | `local-name-storage.js` | Syncs customer name across form fields |
 | `service-worker.js`, `pwa-installation.js`, `manifest.json` | PWA / offline |
 

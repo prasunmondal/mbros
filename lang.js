@@ -95,6 +95,13 @@ const translations = {
 
         install_btn: "Install app",
         order_delivery_btn: "Order / Delivery",
+        delivery_running: "Today's deliveries are on the way",
+        delivery_running_since: "Deliveries running · Started {time}",
+        delivery_late: "Running a little late today due to heavy demand",
+        delivery_done: "All of today's deliveries are done",
+        delivery_done_by: "All of today's deliveries done by {time}",
+        delivery_progress: "Today's deliveries: {percent}% complete",
+        delivery_updated: "Updated {time}",
         site_footer: "© 2026 Mondal Brothers.",
 
         // Messages and alerts built in script.js
@@ -206,6 +213,13 @@ const translations = {
 
         install_btn: "অ্যাপ ইনস্টল করুন",
         order_delivery_btn: "অর্ডার / ডেলিভারি",
+        delivery_running: "আজকের ডেলিভারি চলছে",
+        delivery_running_since: "ডেলিভারি চলছে · শুরু {time}",
+        delivery_late: "অতিরিক্ত চাহিদার কারণে আজ ডেলিভারিতে একটু দেরি হচ্ছে",
+        delivery_done: "আজকের সব ডেলিভারি শেষ",
+        delivery_done_by: "আজকের সব ডেলিভারি {time}-এর মধ্যে শেষ",
+        delivery_progress: "আজকের ডেলিভারি: {percent}% সম্পন্ন",
+        delivery_updated: "আপডেট {time}",
         site_footer: "© ২০২৬ মন্ডল ব্রাদার্স।",
 
         // Messages and alerts built in script.js

@@ -13,7 +13,7 @@ Keep entries short. Mark `FIXED (date)` rather than deleting for one cycle, then
 | 1 | Missing comma in `urlsToCache` → SW syntax error, offline/PWA install broken; `lang.js`/`language.js` not precached. | `service-worker.js` | FIXED 2026-10-30 (cache v5) |
 | 2 | `switchLang` queried non-existent `#btnLangEn/#btnLangBn`; `updateWhatsAppText` threw on calculator page (no `.btn-whatsapp`). | `language.js` | FIXED 2026-10-30 |
 | 3 | Duplicate `initLocation`; beacon used undefined `url`; 1 s flush; queue cleared even on failure. Fixed 2026-10-30; server errors now readable too (GridBase CORS reply, ADR-006). | `log-worker.js` | FIXED 2026-12-07 |
-| 12 | Usage endpoint (`GRIDBASE_URL`) is a GridBase engine with no allow-list: anyone with the page source can read/change/delete sheets the owner can open (incl. visitor names/locations). Owner accepted the risk; fix = insert-only allow-list or a dedicated account (ADR-006). | `log-worker.js` | OPEN (accepted risk) |
+| 12 | Usage endpoint (`GRIDBASE_URL`) is a GridBase engine with no allow-list: anyone with the page source can read/change/delete sheets the owner can open (incl. visitor names/locations). Anyone could also write a fake `delivery_status` row shown on the home page (ADR-007). Owner accepted the risk; fix = insert-only allow-list or a dedicated account (ADR-006). | `log-worker.js` | OPEN (accepted risk) |
 | 4 | Root-absolute `/pwa-installation.js`. | `retail-calculator/retail-calculator.html` | FIXED 2026-10-30 |
 | 5 | Per-transaction delete filtered on non-existent `entry.time`; defined twice. | `sales-report.js` `deleteTransaction` | FIXED 2026-10-30 |
 | 6 | Duplicate `downloadPdf` stub and unused `downloadCsv` stub removed. | `retail-calculator-script.js` | FIXED 2026-12-07 |
