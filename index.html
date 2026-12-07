@@ -10,7 +10,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Mondal Brothers | Fresh Chicken Delivery" />
     <meta property="og:description" content="Fresh farm chicken delivered daily to shops and hotels. Order on WhatsApp." />
-    <meta property="og:image" content="images/icon-512.jpg" />
+    <meta property="og:url" content="https://mbros.vercel.app/" />
+    <meta property="og:image" content="https://mbros.vercel.app/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mondal Brothers - fresh chicken delivered daily to shops and hotels" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://mbros.vercel.app/" />
 
     <link rel="icon" href="images/mb-icon.png" />
     <link rel="apple-touch-icon" href="images/icon-192.jpg" />
@@ -18,10 +24,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-          crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="icons.css" />
     <link rel="stylesheet" href="style.css" />
 
     <script type="application/ld+json">
@@ -30,8 +34,10 @@
         "@type": "LocalBusiness",
         "name": "Mondal Brothers",
         "description": "Wholesale fresh chicken delivered daily to shops and hotels.",
+        "url": "https://mbros.vercel.app/",
         "telephone": "+91-9734075801",
-        "image": "images/icon-512.jpg",
+        "image": "https://mbros.vercel.app/images/og-image.jpg",
+        "logo": "https://mbros.vercel.app/images/icon-512.jpg",
         "priceRange": "₹"
     }
     </script>
@@ -80,7 +86,7 @@
             <p class="hero-sub" data-translate="subtitle"></p>
 
             <div class="hero-ctas">
-                <a href="#order" class="btn btn-primary" onclick="trackSection('order')">
+                <a href="#order" class="btn btn-primary">
                     <i class="fa-brands fa-whatsapp"></i><span data-translate="order_whatsapp"></span>
                 </a>
                 <a href="tel:+919734075801" class="btn btn-ghost">
@@ -94,15 +100,15 @@
     <section class="container quick" aria-labelledby="quickTitle">
         <h2 id="quickTitle" class="visually-hidden" data-translate="quick_title"></h2>
         <div class="quick-grid">
-            <a href="#order" class="quick-tile" onclick="showOrderTab('tomorrow'); trackSection('order')">
+            <a href="#order" class="quick-tile" onclick="showOrderTab('tomorrow')">
                 <span class="tile-icon"><i class="fa-solid fa-cart-shopping"></i></span>
                 <span data-translate="qa_order"></span>
             </a>
-            <a href="#order" class="quick-tile" onclick="showOrderTab('occasion'); trackSection('prebook')">
+            <a href="#order" class="quick-tile" data-track-as="prebook" onclick="showOrderTab('occasion')">
                 <span class="tile-icon"><i class="fa-solid fa-calendar-check"></i></span>
                 <span data-translate="qa_prebook"></span>
             </a>
-            <a href="#pay" class="quick-tile" onclick="trackSection('payment')">
+            <a href="#pay" class="quick-tile">
                 <span class="tile-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
                 <span data-translate="qa_pay"></span>
             </a>
@@ -237,7 +243,7 @@
                     </div>
                     </div>
 
-                    <details class="upi-account upi-account-more">
+                    <details id="altUpi" class="upi-account upi-account-more">
                         <summary class="details-label">
                             <span data-translate="alt_upi"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                         </summary>
@@ -282,7 +288,7 @@
                     </div>
                     <div class="details-row">
                         <span class="label" data-translate="ifsc"></span>
-                        <span id="ifsc" class="value copyable" tabindex="0">CNRB0000000</span>
+                        <span id="ifsc" class="value copyable" tabindex="0">CNRB0004400</span>
                         <button type="button" class="copy-icon" aria-label="Copy" onclick="copyToClipboard('ifsc')"><i class="fa-regular fa-copy"></i></button>
                     </div>
                 </div>

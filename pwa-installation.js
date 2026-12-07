@@ -34,10 +34,11 @@ function updateInstallButton() {
 window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
+    trackEvent("pwa_prompt_available");
 
     if (localStorage.getItem("pwaInstalled") === "yes") {
         localStorage.removeItem("pwaInstalled");
-        trackEvent("PWA: reinstall available");
+        trackEvent("pwa_uninstalled"); // was installed, now offered again
     }
 
     const installBtn = document.getElementById("installBtn");
@@ -52,6 +53,7 @@ async function installPwa() {
 
     deferredPrompt.prompt();
     const result = await deferredPrompt.userChoice;
+    trackEvent("pwa_install_click", result.outcome); // accepted | dismissed
 
     if (result.outcome === "accepted") {
         localStorage.setItem("pwaInstalled", "yes");
@@ -65,6 +67,7 @@ async function installPwa() {
 // Handle install event
 // ------------------------------
 window.addEventListener("appinstalled", () => {
+    trackEvent("pwa_installed");
     localStorage.setItem("pwaInstalled", "yes");
     updateInstallButton();
 });

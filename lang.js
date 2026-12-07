@@ -94,7 +94,23 @@ const translations = {
         signup: "Onboard with us",
 
         install_btn: "Install app",
-        site_footer: "© 2026 Mondal Brothers."
+        site_footer: "© 2026 Mondal Brothers.",
+
+        // Messages and alerts built in script.js
+        order_msg: "Hello, I am {name}. I want to order {qty}.",
+        qty_pieces: "{pieces} pieces",
+        qty_kg: "{kg} kg",
+        qty_both: "{pieces} pieces and {kg} kg",
+        prebook_msg_title: "🎉 Occasion Pre-Booking Request",
+        prebook_msg_name: "Name: {value}",
+        prebook_msg_occasion: "Occasion: {value}",
+        prebook_msg_date: "Date: {value}",
+        prebook_msg_qty: "Quantity: {value} kg",
+        prebook_msg_confirm: "Please confirm availability 😊",
+        share_unsupported: "Sharing is not supported on this device. Try the WhatsApp button.",
+        upi_limit: "UPI limit is ₹1,00,000. Please split the payment.",
+        upi_fallback: "If your UPI app did not open, please pay manually using your UPI app.",
+        copied_value: "Copied: {text}"
     },
 
 
@@ -188,7 +204,23 @@ const translations = {
         signup: "আমাদের সাথে যুক্ত হন",
 
         install_btn: "অ্যাপ ইনস্টল করুন",
-        site_footer: "© ২০২৬ মন্ডল ব্রাদার্স।"
+        site_footer: "© ২০২৬ মন্ডল ব্রাদার্স।",
+
+        // Messages and alerts built in script.js
+        order_msg: "নমস্কার, আমি {name}। আমি {qty} অর্ডার করতে চাই।",
+        qty_pieces: "{pieces} পিস",
+        qty_kg: "{kg} কেজি",
+        qty_both: "{pieces} পিস ও {kg} কেজি",
+        prebook_msg_title: "🎉 অনুষ্ঠানের প্রি-বুকিং",
+        prebook_msg_name: "নাম: {value}",
+        prebook_msg_occasion: "অনুষ্ঠান: {value}",
+        prebook_msg_date: "তারিখ: {value}",
+        prebook_msg_qty: "পরিমাণ: {value} কেজি",
+        prebook_msg_confirm: "দয়া করে জানাবেন মাল পাওয়া যাবে কিনা 😊",
+        share_unsupported: "এই ডিভাইসে শেয়ার করা যাচ্ছে না। WhatsApp বোতামটি ব্যবহার করুন।",
+        upi_limit: "UPI-তে সর্বোচ্চ ₹১,০০,০০০ দেওয়া যায়। টাকা ভাগ করে পাঠান।",
+        upi_fallback: "UPI অ্যাপ না খুললে, নিজের UPI অ্যাপ থেকে টাকা পাঠান।",
+        copied_value: "কপি হয়েছে: {text}"
     }
 
 
@@ -270,6 +302,14 @@ translations.en = {
     add: "Add",
     rate_not_set: "Not set",
     rc_footer: "© 2026 Mondal Brothers. Your data stays on this device.",
+
+    /* ALERTS AND PROMPTS */
+    no_sales_data: "No sales data available.",
+    confirm_delete_date: "Delete ALL records for {date}?",
+    confirm_delete_record: "Delete this record?",
+    prompt_new_kg: "Enter new KG:",
+    prompt_new_rate: "Enter new rate:",
+    invalid_kg_rate: "Enter a valid KG and rate.",
 };
 
 
@@ -344,5 +384,13 @@ translations.bn = {
     add: "যোগ করুন",
     rate_not_set: "সেট করা নেই",
     rc_footer: "© ২০২৬ মন্ডল ব্রাদার্স। আপনার ডেটা শুধু এই ডিভাইসেই থাকে।",
+
+    /* ALERTS AND PROMPTS */
+    no_sales_data: "কোনো বিক্রির তথ্য নেই।",
+    confirm_delete_date: "{date} তারিখের সব রেকর্ড ডিলিট করবেন?",
+    confirm_delete_record: "এই রেকর্ডটি ডিলিট করবেন?",
+    prompt_new_kg: "নতুন কেজি লিখুন:",
+    prompt_new_rate: "নতুন রেট লিখুন:",
+    invalid_kg_rate: "সঠিক কেজি ও রেট লিখুন।",
 };
 

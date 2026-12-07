@@ -1,7 +1,7 @@
 ---
 status: VERIFIED
-last_verified: 2026-11-25
-sources: [index.html, retail-calculator/retail-calculator.html, service-worker.js, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, local-name-storage.js, vercel.json, .vercelignore]
+last_verified: 2026-12-07
+sources: [index.html, retail-calculator/retail-calculator.html, service-worker.js, icons.css, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, local-name-storage.js, vercel.json, .vercelignore]
 ---
 # Architecture
 
@@ -12,7 +12,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 - `index.html`: `script.js` → `local-name-storage.js` → `log-worker.js` → `pwa-installation.js` → `lang.js` → `language.js`
 - `retail-calculator.html`: `../local-name-storage.js` → jsPDF (CDN) → `retail-calculator-script.js` → `../log-worker.js` → `../pwa-installation.js` → `sales-report.js` → `../lang.js` → `../language.js`
 
-`trackEvent` (log-worker.js) is called from scripts loaded before it; that works only because calls happen on user events after load.
+`trackEvent` (log-worker.js) is called from scripts loaded before it; that works only because calls happen on user events after load. `log-worker.js` itself logs `page_view` and wires its observers when it loads, so it must stay after the page markup.
 
 ## i18n
 - `lang.js` defines global `translations = { en: {...}, bn: {...} }` holding keys for **both** pages.
@@ -22,7 +22,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 
 ## PWA
 - `manifest.json`: standalone, theme `#f8b400`, start `./index.html`.
-- `service-worker.js`: precaches `urlsToCache` on install, **cache-first** fetch, deletes old caches on activate. Bump `CACHE_NAME` (`mb-poultry-cache-vN`) on every deploy that changes cached files.
+- `service-worker.js`: precaches `urlsToCache` on install, **network-first** fetch for same-origin GETs (cache is only the offline fallback), deletes old caches on activate. Bump `CACHE_NAME` (`mb-poultry-cache-vN`) when the `urlsToCache` list changes.
 - `script.js` reloads the page on `controllerchange` so a new SW takes effect.
 - `pwa-installation.js`: captures `beforeinstallprompt`, shows `#installBtn`, remembers `pwaInstalled`.
 
@@ -35,7 +35,8 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 | `rate_<type>` | retail-calculator-script.js | Rate per product type (4 types) |
 | `selectedType` | retail-calculator-script.js | Last chosen product type |
 | `salesLog` | sales-report.js | Array of sale records (schema in `domains/retail-calculator.md`) |
-| `eventQueue` | log-worker.js | Pending telemetry events |
+| `usageQueue` | log-worker.js | Pending usage events (ADR-006); old `eventQueue` is deleted on load |
+| `visitorId`, `visitCount`, `sessionId`, `sessionLastSeen` | log-worker.js | Visitor and session identity for usage metrics |
 | `coords`, `user_location` | log-worker.js | Cached GPS/IP location |
 | `pwaInstalled` | pwa-installation.js | `yes` once installed; cleared (and `PWA: reinstall available` tracked) when `beforeinstallprompt` fires, since that means it was uninstalled |
 
@@ -44,12 +45,12 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 |---|---|
 | `wa.me` WhatsApp links | Orders, pre-bookings, sign-up, referrals |
 | `upi://pay` deep link | Payments |
-| Google Apps Script web app → Google Sheet | Telemetry (ADR-004) |
+| GridBase Apps Script engine → Google Sheet | Usage events (ADR-006) |
 | `ipapi.co/json` | IP geolocation fallback |
-| cdnjs: Font Awesome 6.5.1, jsPDF 2.5.1 | Icons, PDF export |
-| Google Fonts: Montserrat, Material Symbols | Typography/icons |
+| cdnjs: jsPDF 2.5.1 | PDF export (calculator) |
+| Google Fonts: Poppins + Hind Siliguri, weights 400/600/700 only | Typography |
 
-CDN assets are not precached → icons/PDF export may fail offline.
+Icons are self-hosted in `icons.css`: the Font Awesome Free 6.5.1 SVGs the site uses, as CSS masks on the usual `<i class="fa-solid fa-x">` markup. A new icon must be added there (copy the SVG from the `@fortawesome/fontawesome-free@6.5.1` package). CDN assets (fonts, jsPDF) are not precached → PDF export may fail offline.
 
 ## Deployment
 <!-- status: VERIFIED 2026-11-25 -->

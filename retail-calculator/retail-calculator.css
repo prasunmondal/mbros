@@ -177,7 +177,7 @@ input.calc-field {
   font-variant-numeric: tabular-nums;
 }
 
-input.calc-field::placeholder { font-size: 1rem; font-weight: 500; }
+input.calc-field::placeholder { font-size: 1rem; font-weight: 400; }
 
 .calc-field.has-suffix { padding-right: 56px; }
 .calc-field.has-prefix { padding-left: 44px; }

@@ -24,15 +24,6 @@ window.currentType = null;
         if (activeBtn) activeBtn.classList.add("active");
     }
 
-//window.onload = () => {
-//    const savedType =
-//    if (savedType) {
-//        setRate(savedType);            // auto-fill rate & label
-//        highlightSelectedButton(savedType);
-//    }
-//};
-
-
 document.addEventListener("DOMContentLoaded", () => {
     const savedType = localStorage.getItem("selectedType");
 
@@ -154,8 +145,8 @@ function recalcAfterRateUpdate() {
       localStorage.setItem("rate_culbird_live", document.getElementById("rate_culbird_live").value);
       localStorage.setItem("rate_culbird_cut", document.getElementById("rate_culbird_cut").value);
 
-      const logMessage = `Rate Set: BL=${localStorage.getItem("rate_broiler_live")}, BC=${localStorage.getItem("rate_broiler_cut")}, CL=${localStorage.getItem("rate_culbird_live")}, CC=${localStorage.getItem("rate_culbird_cut")}`;
-      trackEvent(`RCalc: Rate Set: ${logMessage}`)
+      const logMessage = `BL=${localStorage.getItem("rate_broiler_live")}, BC=${localStorage.getItem("rate_broiler_cut")}, CL=${localStorage.getItem("rate_culbird_live")}, CC=${localStorage.getItem("rate_culbird_cut")}`;
+      trackEvent("rcalc_rates_set", logMessage);
 
       // Clear current calculator values
       document.getElementById("rate").value = "";
@@ -184,7 +175,7 @@ function saveAndClearKgAmount() {
     document.getElementById("amount").value = "";
 
     focusKg();
-    trackEvent("RCalc: Saved");
+    trackEvent("rcalc_sale_saved", window.currentType, amount);
     hideReportIfOpen();
 }
 
@@ -194,7 +185,7 @@ function clearKgAmount() {
   document.getElementById("kg").value = "";
   document.getElementById("amount").value = "";
   focusKg();
-  trackEvent(`RCalc: Cleared`)
+  trackEvent("rcalc_cleared");
 }
 
 
@@ -258,17 +249,6 @@ document.addEventListener("DOMContentLoaded", checkRatesAndToggleCalcCard);
 
 function goHome() {
     window.location.href = "../index.html";
-    // Or put the correct path of your home screen
-}
-
-
-
-function downloadCsv(type) {
-    if (type === "full") {
-        console.log("Download CSV - Full Data");
-    } else {
-        console.log("Download CSV - Daywise Data");
-    }
 }
 
 
@@ -278,7 +258,7 @@ async function downloadPdf(type) {
 
     const salesLog = JSON.parse(localStorage.getItem("salesLog") || "[]");
     if (!salesLog.length) {
-        alert("No sales data available");
+        alert(tr("no_sales_data"));
         return;
     }
 
@@ -396,5 +376,5 @@ async function downloadPdf(type) {
 
     doc.save(fileName);
 
-    trackEvent(`RCalc: PDF Downloaded (${type})`);
+    trackEvent("rcalc_pdf_download", type);
 }

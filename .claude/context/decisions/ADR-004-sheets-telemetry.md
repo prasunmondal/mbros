@@ -1,6 +1,6 @@
 # ADR-004: Usage telemetry via Google Apps Script → Google Sheet
 
-- **Status:** accepted (backfilled 2026-10-30; rationale inferred — confirm with owner)
+- **Status:** superseded by ADR-006 (2026-12-07)
 - **Date:** unknown
 
 ## Context

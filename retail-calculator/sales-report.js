@@ -144,7 +144,7 @@ function clearSalesReport() {
 }
 
 function deleteEntireDate(date) {
-    if (!confirm(`Delete ALL records for ${date}?`)) return;
+    if (!confirm(tr("confirm_delete_date", { date }))) return;
 
     let allSales = JSON.parse(localStorage.getItem("salesLog") || "[]");
 
@@ -215,10 +215,10 @@ function showTransactions(date, type) {
 
 
 function editTransaction(recordKey, oldKg, oldRate) {
-    const newKg = prompt("Enter new KG:", oldKg);
+    const newKg = prompt(tr("prompt_new_kg"), oldKg);
     if (!newKg || isNaN(newKg)) return;
 
-    const newRate = prompt("Enter new Rate:", oldRate);
+    const newRate = prompt(tr("prompt_new_rate"), oldRate);
     if (!newRate || isNaN(newRate)) return;
 
     let allSales = JSON.parse(localStorage.getItem("salesLog") || "[]");
@@ -244,7 +244,7 @@ function editTransaction(recordKey, oldKg, oldRate) {
 
 
 function deleteTransaction(timeKey) {
-    if (!confirm("Delete this record?")) return;
+    if (!confirm(tr("confirm_delete_record"))) return;
 
     let allSales = JSON.parse(localStorage.getItem("salesLog") || "[]");
     allSales = allSales.filter(entry => entry.recordTimestamp !== timeKey);
@@ -260,7 +260,7 @@ function addTransaction() {
     const rate = Number(document.getElementById("newRateInput").value);
 
     if (!kg || !rate || kg <= 0 || rate <= 0) {
-        alert("Enter valid KG and Rate.");
+        alert(tr("invalid_kg_rate"));
         return;
     }
 

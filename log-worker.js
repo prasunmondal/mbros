@@ -1,25 +1,82 @@
 /* --------------------------
-   GLOBAL TRACKING CONSTANTS
+   USAGE TRACKING → GridBase (ADR-006)
+   One row per event in the `stats` worksheet; see .claude/context/domains/telemetry.md
 --------------------------- */
-const EVENT_KEY = "eventQueue";
-const TRACKING_URL = "https://script.google.com/macros/s/AKfycbz4Ewsq6qbheE4v3Yan0LlvhMmTu3BLz9bwizUUWUwfWVB6yqh7YE7GThpiDOWOU0q_/exec";
-const userNameCacheKey = "customerName"
-const userShopNameCacheKey = "shop_name"
+const GRIDBASE_URL = "https://script.google.com/macros/s/AKfycbw1s0SXB6b6m6FcacgzinY4ha0tLoEBLwdG9Ie2ZV7mR88fybRlEL-YIw3laX5b80RJ/exec";
+const USAGE_SPREADSHEET_ID = "1F7EzLTSr24iuGWkY15A0fmaqKOL9xeyM4-V-vFmlJJY";
+const USAGE_WORKSHEET = "stats";
+const USAGE_COLUMNS = [
+    "eventTime", "eventDate", "event", "detail", "value", "page",
+    "visitorId", "sessionId", "visitNumber", "isNewVisitor",
+    "name", "shop", "location", "coords",
+    "lang", "device", "os", "browser", "standalone", "screen", "source", "referrer"
+];
 
-function getName() {
-    if (!localStorage.getItem(userNameCacheKey)) {
-        return ""
-    } else {
-        return localStorage.getItem(userNameCacheKey)
+const USAGE_QUEUE_KEY = "usageQueue";
+const MAX_QUEUED_EVENTS = 500;
+const SESSION_IDLE_MS = 30 * 60 * 1000;
+const userNameCacheKey = "customerName";
+const userShopNameCacheKey = "shop_name";
+
+localStorage.removeItem("eventQueue"); // queue of the old free-text tracker (ADR-004)
+
+/* --------------------------
+   VISITOR, SESSION, DEVICE
+--------------------------- */
+function getVisitorId() {
+    let id = localStorage.getItem("visitorId");
+    if (!id) {
+        id = crypto.randomUUID();
+        localStorage.setItem("visitorId", id);
     }
+    return id;
 }
 
-function getShopName() {
-    if (!localStorage.getItem(userShopNameCacheKey)) {
-        return ""
-    } else {
-        return localStorage.getItem(userShopNameCacheKey)
+// A session ends after 30 min without events; each new session counts as one visit
+function getSessionId() {
+    const now = Date.now();
+    let id = localStorage.getItem("sessionId");
+    const lastSeen = Number(localStorage.getItem("sessionLastSeen")) || 0;
+    if (!id || now - lastSeen > SESSION_IDLE_MS) {
+        id = crypto.randomUUID();
+        localStorage.setItem("sessionId", id);
+        localStorage.setItem("visitCount", String(getVisitNumber() + 1));
     }
+    localStorage.setItem("sessionLastSeen", String(now));
+    return id;
+}
+
+function getVisitNumber() {
+    return Number(localStorage.getItem("visitCount")) || 0;
+}
+
+function getDeviceInfo() {
+    const ua = navigator.userAgent;
+    const os = /Android/i.test(ua) ? "Android"
+        : /iPhone|iPad|iPod/i.test(ua) ? "iOS"
+        : /Windows/i.test(ua) ? "Windows"
+        : /Mac OS/i.test(ua) ? "macOS"
+        : /Linux/i.test(ua) ? "Linux" : "Other";
+    const browser = /FBAN|FBAV|Instagram|WhatsApp/i.test(ua) ? "In-app"
+        : /EdgA?\//.test(ua) ? "Edge"
+        : /SamsungBrowser/.test(ua) ? "Samsung"
+        : /OPR\/|Opera/.test(ua) ? "Opera"
+        : /Firefox|FxiOS/.test(ua) ? "Firefox"
+        : /Chrome|CriOS/.test(ua) ? "Chrome"
+        : /Safari/.test(ua) ? "Safari" : "Other";
+    const device = /iPad|Tablet/i.test(ua) ? "tablet" : /Mobi|Android|iPhone/i.test(ua) ? "mobile" : "desktop";
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    return { device, os, browser, standalone, screen: `${screen.width}x${screen.height}` };
+}
+
+// Where this visit came from: ?utm_source= / ?src= first, then the referring site, else direct
+function getTrafficSource() {
+    const params = new URLSearchParams(location.search);
+    const tagged = params.get("utm_source") || params.get("src");
+    if (tagged) return tagged;
+    if (!document.referrer) return "direct";
+    const host = new URL(document.referrer).hostname;
+    return host === location.hostname ? "internal" : host;
 }
 
 /* --------------------------
@@ -64,97 +121,154 @@ async function initLocation() {
 }
 initLocation(); // start async silently
 
-
 /* --------------------------
    TRACK EVENT
+   event: snake_case name (see telemetry.md); detail: short text; value: a number to sum or average.
+   Queues synchronously, so an event logged as the page hides is in that flush; location is whatever is cached so far.
 --------------------------- */
-async function trackEvent(actionMsg) {
-    await initLocation();  // ensure location resolves eventually
+function trackEvent(event, detail = "", value = "") {
+    const sessionId = getSessionId();
+    const visitNumber = getVisitNumber();
+    const istTime = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }); // yyyy-MM-dd HH:mm:ss
 
-    const name = getName();
-    const shop = getShopName();
+    const row = {
+        eventTime: istTime,
+        eventDate: istTime.substring(0, 10),
+        event,
+        detail: String(detail),
+        value,
+        page: location.pathname.split("/").pop() || "index.html",
+        visitorId: getVisitorId(),
+        sessionId,
+        visitNumber,
+        isNewVisitor: visitNumber === 1,
+        name: localStorage.getItem(userNameCacheKey) || "",
+        shop: localStorage.getItem(userShopNameCacheKey) || "",
+        location: localStorage.getItem("user_location") || "",
+        coords: localStorage.getItem("coords") || "",
+        lang: localStorage.getItem("siteLang") || "bn",
+        ...getDeviceInfo(),
+        source: getTrafficSource(),
+        referrer: document.referrer
+    };
 
-    const event = {
-        timestamp: new Date().toISOString().replace("T"," ").substring(0,16),
-        name: getName(),
-         shop: getShopName(),
-         location: localStorage.getItem("user_location"),
-         coords: localStorage.getItem("coords"),
-         action: actionMsg
-     };
-
-    let queue = JSON.parse(localStorage.getItem(EVENT_KEY) || "[]");
-    queue.push(event);
-    localStorage.setItem(EVENT_KEY, JSON.stringify(queue));
-    console.log("📥 Event queued:", event);
-    console.log("🧾 Current queue:", queue);
+    const queue = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
+    queue.push(row);
+    localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(queue.slice(-MAX_QUEUED_EVENTS)));
 }
 
 /* --------------------------
-   SEND DATA BATCH (ASYNC)
+   SEND TO GRIDBASE
 --------------------------- */
- async function flushEvents(useBeacon = false) {
-    let queue = JSON.parse(localStorage.getItem(EVENT_KEY) || "[]");
-    console.log("🚚 Flushing events... count =", queue.length);
-
-    if (queue.length === 0) return;
-
-    const payload = {
-        operations: [
-            {
-                opId: crypto.randomUUID(),
-                opCode: "INSERT_BATCH",
-                sheetId: "1X6HriHjIE0XfAblDlE7Uf5a8JTHu00kW2SWvTFKL78w",
-                tabName: "webTrack",
-                objectList: queue
-            }
-        ]
-    };
-
-    console.log("📦 Payload to send:", payload);
-    console.log("🔗 Mode:", useBeacon ? "Beacon" : "Fetch POST");
-
-    try {
-        if (useBeacon && navigator.sendBeacon) {
-            if (!navigator.sendBeacon(TRACKING_URL, JSON.stringify(payload))) {
-                throw new Error("Beacon not queued");
-            }
-            console.log("📤 Beacon sent");
-        } else {
-            await sendData(payload);
-            console.log("📤 Fetch POST sent");
-        }
-
-        // Remove only the events that were sent; new ones may have been queued meanwhile
-        const latest = JSON.parse(localStorage.getItem(EVENT_KEY) || "[]");
-        localStorage.setItem(EVENT_KEY, JSON.stringify(latest.slice(queue.length)));
-        console.log("🧹 Queue cleared");
-    } catch (e) {
-        console.log("Send failed, will retry");
-        console.error("❌ Send failed:", e);
-    }
- }
-
-// Throws on network failure. no-cors responses are opaque, so server errors can't be detected.
-async function sendData(payload) {
-    await fetch(TRACKING_URL, {
-      method: "POST",
-      mode:"no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+function buildOperation(type, extra) {
+    return { id: `op-${type}`, type, spreadsheetId: USAGE_SPREADSHEET_ID, worksheet: USAGE_WORKSHEET, ...extra };
 }
 
+// text/plain keeps the POST a "simple" CORS request (no preflight), so the engine's JSON reply is readable
+async function postToGridBase(operations) {
+    const res = await fetch(GRIDBASE_URL, {
+        method: "POST",
+        body: JSON.stringify({ requestId: crypto.randomUUID(), operations })
+    });
+    const reply = await res.json();
+    if (!reply.success) throw new Error(reply.error || "GridBase request failed");
+    return reply;
+}
 
+// Creates the worksheet and any missing columns (skipExisting leaves present ones alone)
+async function prepareUsageWorksheet(error) {
+    if (/Worksheet not found/i.test(error.message)) {
+        await postToGridBase([buildOperation("CREATE_WORKSHEET")]);
+    }
+    await postToGridBase([buildOperation("ADD_COLUMNS", { columns: USAGE_COLUMNS, skipExisting: true })]);
+}
+
+let flushInFlight = false; // an overlapping flush would send the same queued events twice
+
+async function flushEvents(useBeacon = false) {
+    if (flushInFlight) return;
+    const queue = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
+    if (queue.length === 0) return;
+
+    const insert = [buildOperation("INSERT", { rows: queue })];
+    try {
+        if (useBeacon) {
+            // Page is going away: the reply can't be read, so the batch counts as sent once queued
+            if (!navigator.sendBeacon(GRIDBASE_URL, JSON.stringify({ requestId: crypto.randomUUID(), operations: insert }))) {
+                return;
+            }
+        } else {
+            flushInFlight = true;
+            try {
+                await postToGridBase(insert);
+            } catch (e) {
+                if (!/Worksheet not found|Unknown column/i.test(e.message)) throw e;
+                await prepareUsageWorksheet(e);
+                await postToGridBase(insert);
+            }
+        }
+        // Remove only the events that were sent; new ones may have been queued meanwhile
+        const latest = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
+        localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(latest.slice(queue.length)));
+    } catch (e) {
+        console.warn("Usage events not sent, will retry:", e);
+    } finally {
+        flushInFlight = false;
+    }
+}
+
+/* --------------------------
+   AUTOMATIC EVENTS
+--------------------------- */
+let visibleSince = Date.now();
+
+trackEvent("page_view", document.title);
+
+// Seconds the page was visible, logged each time it is hidden; their sum per session is time on site
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        visibleSince = Date.now();
+        return;
+    }
+    trackEvent("page_hide", "", Math.round((Date.now() - visibleSince) / 1000));
+    flushEvents(true);
+});
+
+// First time each section scrolls into view in this page load: the funnel's "saw the order form" step
+const seenSections = new Set();
+const sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        const id = entry.target.id;
+        if (entry.isIntersecting && !seenSections.has(id)) {
+            seenSections.add(id);
+            trackEvent("section_view", id);
+            sectionObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.4 });
+document.querySelectorAll("main section[id]").forEach(section => sectionObserver.observe(section));
+
+// Calls, WhatsApp links, in-page navigation, language buttons and opened collapsible cards,
+// tagged with the area they are in (section id, else its last class, e.g. "hero", "quick")
+document.addEventListener("click", e => {
+    const target = e.target.closest("a, .lang-opt, summary");
+    if (!target) return;
+    const where = target.closest("section, header, footer");
+    const area = where ? where.id || where.classList[where.classList.length - 1] || where.tagName.toLowerCase() : "";
+    const href = target.getAttribute("href") || "";
+
+    if (target.tagName === "SUMMARY") {
+        const details = target.parentElement;
+        if (!details.open) trackEvent("expand", details.id || area); // about to open
+    }
+    else if (target.classList.contains("lang-opt")) trackEvent("lang_switch", target.dataset.lang);
+    else if (href.startsWith("tel:")) trackEvent("call_click", area);
+    else if (href.includes("wa.me")) trackEvent("whatsapp_click", target.id || area);
+    else if (href.startsWith("#")) trackEvent("nav_click", `${area}→${target.dataset.trackAs || href.slice(1)}`);
+});
 
 /* --------------------------
    BACKGROUND SEND TRIGGERS
 --------------------------- */
-setInterval(() => flushEvents(), 5 * 60 * 1000);  // every 5 min async
-
-
-// on closing tab
-window.addEventListener("beforeunload", () => {
-   console.log("🚪 Page closing — forcing flush via beacon");
-   flushEvents(true);
-});
+setTimeout(() => flushEvents(), 15 * 1000);       // soon after load: sends this visit's first events and any left from earlier
+setInterval(() => flushEvents(), 5 * 60 * 1000);  // then every 5 min

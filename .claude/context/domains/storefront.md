@@ -1,6 +1,6 @@
 ---
 status: VERIFIED
-last_verified: 2026-10-30
+last_verified: 2026-12-07
 sources: [index.html, script.js, local-name-storage.js, style.css, lang.js, language.js]
 ---
 # Storefront (index.html)
@@ -23,7 +23,9 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 | `#refer` | Collapsed by default (`<details class="section-collapse">`, title row toggles). One card: EN/বাংলা toggle (defaults to site language) + full message preview + WhatsApp / `navigator.share` buttons. Texts in `referMessages`; events still `Click: Refer <English\|Bengali> <Whatsapp\|Native>` | `script.js` |
 | `#contact` | Avatar + name/number row; Call + WhatsApp side by side, Share Contact full width below (`.contact-actions` 2-col grid) (`shareContact` reads `#contactName`/`#contactNumber`; event `Click: Share Contact`) + new-shop sign-up (`#signupLink`, text set per language) | `index.html`, `language.js` |
 
-SEO: meta description, Open Graph tags, `LocalBusiness` JSON-LD in `<head>`. Fonts: Poppins (Latin) + Hind Siliguri (Bengali).
+SEO: meta description, canonical, Open Graph + Twitter card tags, `LocalBusiness` JSON-LD in `<head>`. Link previews use `images/og-image.jpg` (1200×630); OG and JSON-LD image URLs must be absolute (`https://mbros.vercel.app/...`) or WhatsApp/Facebook show no image. Fonts: Poppins (Latin) + Hind Siliguri (Bengali).
+
+WhatsApp order/pre-booking texts, alerts and toasts are built with `tr(key, vars)` and go out in the site language; `{name}` placeholders are filled from `vars`. Telemetry events that embed these texts are therefore in the site language too.
 
 ## Rules / constraints
 - Strings: all labels via `lang.js`; home-page keys live in the first `translations` block. Keys must not collide with calculator keys (`kg_ph`, `footer`, `copied`, …) because the calculator block overrides them — hence `order_kg_ph`, `site_footer`.

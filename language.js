@@ -1,7 +1,8 @@
-// Translate a key in the current language, for strings built in JS
-function tr(key){
+// Translate a key in the current language, for strings built in JS; fills {placeholders} from vars
+function tr(key, vars = {}){
     const lang = localStorage.getItem("siteLang") || "bn";
-    return translations[lang]?.[key] ?? key;
+    const text = translations[lang]?.[key] ?? key;
+    return text.replace(/\{(\w+)\}/g, (match, name) => vars[name] ?? match);
 }
 
 function switchLang(lang){

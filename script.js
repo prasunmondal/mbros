@@ -1,9 +1,5 @@
 const whatsappNumber = "919734075801"
 
-function trackSection(section) {
-  trackEvent(`Clicked Section: ${section}`);
-}
-
 // Order card tabs: "tomorrow" | "occasion"
 function showOrderTab(tab) {
   document.querySelectorAll(".tab").forEach(btn => {
@@ -28,25 +24,16 @@ document.getElementById("orderForm").addEventListener("submit", (e) => {
   e.preventDefault();
 
   const name = document.getElementById("name").value.trim();
-  const shop = document.getElementById("shop")?.value.trim() || ""; // optional field
   const pieces = document.getElementById("pieces").value.trim();
   const kg = document.getElementById("kg").value.trim();
-  const product = document.getElementById("product")?.value.trim() || ""; // optional
 
   const qtyError = document.getElementById("qtyError");
   qtyError.hidden = Boolean(kg || pieces);
   if (!kg && !pieces) return;
 
-  // Build quantity text dynamically
-  let qtyText = "";
-  if (pieces) qtyText = `${pieces} pieces`;
-  if (kg) qtyText = `${kg} kg`;
-  if (pieces && kg) qtyText = `${pieces} pieces and ${kg} kg`;
-
-  const message =
-    `Hello, I am ${name}. ` +
-    `I want to order ${qtyText}${product ? " of " + product : ""}.`;
-    trackEvent(`Clicked Order Online: ${message}`)
+  const qtyKey = pieces && kg ? "qty_both" : pieces ? "qty_pieces" : "qty_kg";
+  const message = tr("order_msg", { name, qty: tr(qtyKey, { pieces, kg }) });
+  trackEvent("order_sent", pieces ? `${pieces} pcs` : "", kg); // detail stays text so Sheets keeps one type per column
 
   window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank");
 });
@@ -69,7 +56,6 @@ Website: https://tinyurl.com/mondalbros`,
 Contact: 9734075801
 Website: https://tinyurl.com/mondalbros`
 };
-const referLangNames = { en: "English", bn: "Bengali" }; // keeps the existing tracking event names
 
 let referLang = localStorage.getItem("siteLang") === "en" ? "en" : "bn";
 
@@ -85,21 +71,21 @@ function setReferLang(lang) {
 setReferLang(referLang);
 
 function shareReferOnWhatsApp() {
-  trackEvent(`Click: Refer ${referLangNames[referLang]} Whatsapp`);
+  trackEvent("refer_share", `whatsapp/${referLang}`);
   window.open(`https://wa.me/?text=${encodeURIComponent(referMessages[referLang])}`, "_blank");
 }
 
 function copyReferMessage() {
-  trackEvent(`Click: Refer ${referLangNames[referLang]} Copy`);
+  trackEvent("refer_share", `copy/${referLang}`);
   navigator.clipboard.writeText(referMessages[referLang]).then(() => showToast(tr("copied")));
 }
 
 function shareReferNative() {
-  trackEvent(`Click: Refer ${referLangNames[referLang]} Native`);
+  trackEvent("refer_share", `native/${referLang}`);
   if (navigator.share) {
     navigator.share({ title: "Mondal Brothers", text: referMessages[referLang] });
   } else {
-    alert("Sharing not supported on this device. Try using WhatsApp Share button.");
+    alert(tr("share_unsupported"));
   }
 }
 
@@ -121,7 +107,7 @@ function getUpiShareText() {
 }
 
 async function shareUpiQr() {
-  trackEvent("Click: Share UPI QR");
+  trackEvent("upi_qr_share");
   const text = getUpiShareText();
   const file = await upiQrFile;
 
@@ -139,7 +125,7 @@ document.getElementById("bankCard").open = window.matchMedia("(min-width: 720px)
 
 // Shares the contact shown in the Contact card
 function shareContact() {
-  trackEvent("Click: Share Contact");
+  trackEvent("contact_share");
   const name = document.getElementById("contactName").textContent.trim();
   const number = document.getElementById("contactNumber").textContent.trim();
   const text = `Mondal Brothers\n${name}\n${number}`;
@@ -153,9 +139,8 @@ function shareContact() {
 
 function copyToClipboard(elementId) {
   const text = document.getElementById(elementId).innerText;
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(`Copied: ${text}`);
-        });
+  trackEvent("copy_detail", elementId);
+  navigator.clipboard.writeText(text).then(() => showToast(tr("copied_value", { text })));
 }
 
 function showToast(message) {
@@ -174,43 +159,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".copyable").forEach(item => {
     item.addEventListener("click", () => {
       const text = item.textContent.trim();
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(`Copied: ${text}`);
-      });
+      trackEvent("copy_detail", item.id);
+      navigator.clipboard.writeText(text).then(() => showToast(tr("copied_value", { text })));
     });
   });
 });
-
-
-// Auto-generate UPI deep link from entered amount
-function openUPILink() {
-    payViaUpiSmart()
-
-//  const amountField = document.getElementById("amt");
-//  const amount = amountField.value.trim();
-//  const upiId = "prsnmondal@ybl";
-//  const name = encodeURIComponent("Prasun Mondal");
-//  const note = encodeURIComponent("Paying Mondal Brothers");
-//
-//  trackEvent(`Clicked: Pay via UPI: ${amount}`)
-//
-//  // If no amount, create URL without am parameter
-//  let url = `upi://pay?pa=${upiId}&pn=${name}&cu=INR&tn=${note}`;
-//
-// const upiUrl =
-//        `upi://pay` +
-//        `?pa=${encodeURIComponent(upiId)}` +
-//        `&pn=${encodeURIComponent(payeeName)}` +
-//        `&am=${amount}` +
-//        `&cu=INR` +
-//        `&tn=${encodeURIComponent(note)}`;
-//  // If valid amount added, include am parameter
-//  if (amount && !isNaN(amount) && Number(amount) > 0) {
-//    url += `&am=${amount}`;
-//  }
-//
-//  window.location.href = url;
-}
 
 function payViaUpiSmart() {
     const upiId = "prsnmondal@ybl";
@@ -229,18 +182,18 @@ function payViaUpiSmart() {
     // Amount OPTIONAL
     if (amountVal && amountVal > 0) {
         if (amountVal > 100000) {
-            alert("UPI limit is ₹1,00,000. Please split payment.");
+            alert(tr("upi_limit"));
             return;
         }
         upiUrl += `&am=${amountVal.toFixed(2)}`;
     }
 
-    // Try opening UPI
+    trackEvent("upi_pay_click", "", amountVal || "");
     window.location.href = upiUrl;
 
     // Fallback message (for desktop / no UPI apps)
     setTimeout(() => {
-        alert("If UPI app did not open, please pay manually using your UPI app.");
+        alert(tr("upi_fallback"));
     }, 1200);
 }
 
@@ -252,18 +205,18 @@ function sendOccasionBooking() {
     const qty   = document.getElementById("occQty").value.trim();
 
     let lines = [];
-    lines.push("🎉 Occasion Pre-Booking Request\n");
+    lines.push(tr("prebook_msg_title") + "\n");
 
-    if (name)  lines.push(`Name: ${name}`);
-    if (title) lines.push(`Occasion: ${title}`);
-    if (date)  lines.push(`Date: ${date}`);
-    if (qty)   lines.push(`Quantity: ${qty} Kg`);
+    if (name)  lines.push(tr("prebook_msg_name", { value: name }));
+    if (title) lines.push(tr("prebook_msg_occasion", { value: title }));
+    if (date)  lines.push(tr("prebook_msg_date", { value: date }));
+    if (qty)   lines.push(tr("prebook_msg_qty", { value: qty }));
 
-    lines.push("\nPlease confirm availability 😊");
+    lines.push("\n" + tr("prebook_msg_confirm"));
 
     const text = lines.join("\n");
 
-    trackEvent(`Prebooking: ${text}`)
+    trackEvent("prebook_sent", date ? `on ${date}` : "", qty); // value = kg
 
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");

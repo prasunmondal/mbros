@@ -14,7 +14,7 @@ Vanilla HTML/CSS/JS. **No build step, no package.json, no backend, no tests.** B
 
 - **No backend.** Orders go out as WhatsApp messages; all state lives in browser `localStorage` (see ADR-002, ADR-003). Don't introduce a server or storage layer without a new ADR.
 - **Every user-visible string needs both `en` and `bn` entries** in `lang.js`, rendered via `data-translate` / `data-translate-placeholder` attributes.
-- **Service worker is cache-first.** Any change to a cached file requires bumping `CACHE_NAME` in `service-worker.js`; any new asset must be added to `urlsToCache`. Run `node --check service-worker.js` — a syntax error there silently disables offline/PWA.
+- **Service worker is network-first** (cache = offline fallback). Any new asset must be added to `urlsToCache`, and changing that list requires bumping `CACHE_NAME` in `service-worker.js`. Run `node --check service-worker.js` — a syntax error there silently disables offline/PWA.
 - **Scripts are plain globals loaded by `<script>` order** (no modules). Duplicate function names silently override each other — grep before adding a function.
 - Use relative paths (`../x.js`), never root-absolute (`/x.js`); the site may be served from a sub-path.
 - Telemetry (`log-worker.js`) sends names, location and actions to a Google Sheet. Treat changes to it as privacy-relevant.
@@ -37,7 +37,7 @@ Deploy: `npx vercel deploy --prod` → https://mbros.vercel.app (see `.claude/co
 | `style.css` | Shared design system (tokens, top bar, buttons, cards, footer) for both pages + home-page sections |
 | `retail-calculator/` | Retail calculator page (`retail-calculator-script.js` = calc/rates/PDF, `sales-report.js` = sales log/report, `retail-calculator.css` on top of shared `../style.css`) |
 | `lang.js` (dictionaries) + `language.js` (`switchLang`, `tr(key)` for JS-built strings) | i18n, shared by both pages |
-| `log-worker.js` | Telemetry queue → Google Apps Script → Sheet |
+| `log-worker.js` | Usage events queue → GridBase engine → Google Sheet (`scripts/setup-usage-sheet.js` builds the sheet and report tabs) |
 | `local-name-storage.js` | Syncs customer name across form fields |
 | `service-worker.js`, `pwa-installation.js`, `manifest.json` | PWA / offline |
 
