@@ -37,6 +37,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 | `salesLog` | sales-report.js | Array of sale records (schema in `domains/retail-calculator.md`) |
 | `usageQueue` | log-worker.js | Pending usage events (ADR-006); old `eventQueue` is deleted on load |
 | `visitorId`, `visitCount`, `sessionId`, `sessionLastSeen` | log-worker.js | Visitor and session identity for usage metrics |
+| `pendingTimeOnSite` | log-worker.js | `time_on_site` row of a page that was hidden and may be killed; sent on next load |
 | `coords`, `user_location` | log-worker.js | Cached GPS/IP location |
 | `pwaInstalled` | pwa-installation.js | `yes` once installed; cleared (and `PWA: reinstall available` tracked) when `beforeinstallprompt` fires, since that means it was uninstalled |
 

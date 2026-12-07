@@ -17,7 +17,7 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | event | detail | value | fired by |
 |---|---|---|---|
 | `page_view` | page title | | load (log-worker) |
-| `page_hide` | | seconds visible | tab hidden (log-worker); sum per session = time on site |
+| `time_on_site` | | seconds the page was visible | one per page load, on close/reload/leave (`pagehide`); sum per session = time on site |
 | `section_view` | section id (`order`, `pay`, `refer`, `contact`) | | first scroll into view per load |
 | `nav_click` | `area→target` (`hero→order`, `quick→prebook`) | | `#` links; `data-track-as` overrides target |
 | `call_click`, `whatsapp_click` | area or link id (`signupLink`) | | `tel:` / `wa.me` links |
@@ -31,6 +31,9 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | `refer_share` | `whatsapp\|copy\|native/en\|bn` | | referral card |
 | `pwa_prompt_available`, `pwa_install_click` (`accepted\|dismissed`), `pwa_installed`, `pwa_uninstalled` | | | pwa-installation.js |
 | `rcalc_rates_set` (rates), `rcalc_sale_saved` (type, amount), `rcalc_cleared`, `rcalc_pdf_download` (type) | | | calculator |
+
+## Time on site
+Visible seconds are summed per page load; hiding the tab pauses the count and adds no row. `pagehide` (close, reload, leaving the page) queues one `time_on_site` row and sends it by beacon. Because phones can kill a background page without `pagehide`, every hide also saves the row so far in `localStorage.pendingTimeOnSite`, and the next load sends it. Two tabs open at once can produce an extra partial row (accepted). The count is not capped, so a screen left on untouched counts as visible.
 
 ## Transport
 `INSERT` of the queue into the `stats` worksheet (`USAGE_WORKSHEET`) of the `USAGE_SPREADSHEET_ID` spreadsheet (GridBase wire format: `{requestId, operations:[{id, type, spreadsheetId, worksheet, rows}]}`), POSTed as text/plain to `GRIDBASE_URL`. Sends 15 s after load, every 5 min, and by `sendBeacon` when the page is hidden (beacon skipped while a fetch send is in flight). Queue is trimmed only after success (beacon: once queued). On `Worksheet not found` / `Unknown column` the client runs `CREATE_WORKSHEET` / `ADD_COLUMNS` (`skipExisting`) and retries.

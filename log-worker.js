@@ -127,11 +127,15 @@ initLocation(); // start async silently
    Queues synchronously, so an event logged as the page hides is in that flush; location is whatever is cached so far.
 --------------------------- */
 function trackEvent(event, detail = "", value = "") {
+    queueRow(buildEventRow(event, detail, value));
+}
+
+function buildEventRow(event, detail, value) {
     const sessionId = getSessionId();
     const visitNumber = getVisitNumber();
     const istTime = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" }); // yyyy-MM-dd HH:mm:ss
 
-    const row = {
+    return {
         eventTime: istTime,
         eventDate: istTime.substring(0, 10),
         event,
@@ -151,7 +155,9 @@ function trackEvent(event, detail = "", value = "") {
         source: getTrafficSource(),
         referrer: document.referrer
     };
+}
 
+function queueRow(row) {
     const queue = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
     queue.push(row);
     localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(queue.slice(-MAX_QUEUED_EVENTS)));
@@ -220,17 +226,44 @@ async function flushEvents(useBeacon = false) {
 /* --------------------------
    AUTOMATIC EVENTS
 --------------------------- */
-let visibleSince = Date.now();
-
 trackEvent("page_view", document.title);
 
-// Seconds the page was visible, logged each time it is hidden; their sum per session is time on site
+/* Time on site: one `time_on_site` row per page load, value = seconds the page was visible.
+   Leaving the tab (e.g. to WhatsApp) only pauses the count. The row is sent when the page is closed,
+   reloaded or left (pagehide). Phones may kill a background page without pagehide, so the row is
+   saved at every hide and sent on the next load instead. */
+const PENDING_TIME_KEY = "pendingTimeOnSite";
+let visibleSince = document.visibilityState === "visible" ? Date.now() : null;
+let visibleSeconds = 0;
+
+function addVisibleTime() {
+    if (visibleSince === null) return;
+    visibleSeconds += (Date.now() - visibleSince) / 1000;
+    visibleSince = Date.now();
+}
+
+const pendingTime = localStorage.getItem(PENDING_TIME_KEY); // left by a page that was killed in the background
+if (pendingTime) {
+    queueRow(JSON.parse(pendingTime));
+    localStorage.removeItem(PENDING_TIME_KEY);
+}
+
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
         visibleSince = Date.now();
         return;
     }
-    trackEvent("page_hide", "", Math.round((Date.now() - visibleSince) / 1000));
+    addVisibleTime();
+    visibleSince = null;
+    localStorage.setItem(PENDING_TIME_KEY, JSON.stringify(buildEventRow("time_on_site", "", Math.round(visibleSeconds))));
+    flushEvents(true);
+});
+
+window.addEventListener("pagehide", () => {
+    addVisibleTime();
+    localStorage.removeItem(PENDING_TIME_KEY);
+    if (visibleSeconds >= 1) trackEvent("time_on_site", "", Math.round(visibleSeconds));
+    visibleSeconds = 0; // a page restored from the back/forward cache starts a new count
     flushEvents(true);
 });
 
