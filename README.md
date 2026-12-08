@@ -8,4 +8,6 @@ The site is plain HTML, CSS and JavaScript with no build step. To run it locally
 npx serve .
 ```
 
+How the home page's live delivery status works, and how to manage it: `docs/live-status-bar.md`.
+
 Project knowledge such as the business rules, architecture, and decision records lives in `.claude/context/`. Start with `CLAUDE.md`.

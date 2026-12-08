@@ -11,6 +11,7 @@ The owner wants customers to see how today's deliveries are going (a day-level s
 - `delivery-status.js` reads only today's row (`id = day-yyyy-MM-dd`, IST) and shows the status line + progress bar under the hero buttons; no row → nothing is shown.
 - `note` is typed by hand in the sheet; `late` shows "running a little late due to heavy demand". The app never writes that column.
 - Row `id = next_session` holds the next delivery date in `deliveryDate` (owner, 2026-12-08). It is set by hand in the sheet or with `node scripts/set-next-delivery.js <yyyy-mm-dd> | --clear`; the app never writes it. While there is no row for today and that date is later, the site shows "Good Night!" at 23:00–08:00 IST and "We are accepting orders" otherwise. The date itself is never shown (owner, 2026-12-08). A date typed by hand becomes a date cell; the site converts it back to the IST date.
+- Row `id = live_status_bar`: `status` `off` hides the whole box, anything else shows it (owner, 2026-12-08). Typed by hand in the sheet; the app never writes it. Because of this switch the box appears only after a successful read, night included.
 - Values carry text (`day-`, ` IST`) because Sheets turns bare dates/times into date cells, which breaks the key match.
 
 ## Alternatives considered
@@ -27,4 +28,4 @@ The owner wants customers to see how today's deliveries are going (a day-level s
 - Columns are a contract with `WebsiteDeliveryStatusModel` in MBros_v3.
 
 ## Related
-`delivery-status.js`, `index.html` (`#deliveryStatus`), `domains/storefront.md`, ADR-006.
+`docs/live-status-bar.md` (full behaviour), `delivery-status.js`, `index.html` (`#deliveryStatus`), `domains/storefront.md`, ADR-006.

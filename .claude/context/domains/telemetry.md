@@ -11,7 +11,7 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 ## Event contract
 `trackEvent(event, detail = "", value = "")` queues one row synchronously in `localStorage.usageQueue` (max 500). Row = `USAGE_COLUMNS` in `log-worker.js`:
 - when/what: `eventTime` (IST `yyyy-MM-dd HH:mm:ss`), `eventDate`, `event`, `detail` (always text), `value` (number to sum), `page`
-- who: `visitorId` (per browser), `sessionId` (new after 30 min idle), `visitNumber`, `isNewVisitor`, `name`, `shop`, `location`, `coords`
+- who: `visitorId` (per browser), `sessionId` (new after 30 min idle), `visitNumber`, `isNewVisitor`, `name`, `shop`, `location`, `coords`, `locationMethod` (`GPS` / `IP` / `UNKNOWN`; last column)
 - context: `lang`, `device`, `os`, `browser`, `standalone` (installed app), `screen`, `source` (`?utm_source=`/`?src=`, else referrer host, else `direct`), `referrer`
 
 | event | detail | value | fired by |
@@ -42,7 +42,7 @@ Visible seconds are summed per page load; hiding the tab pauses the count and ad
 `node scripts/setup-usage-sheet.js` (re-runnable) creates the events worksheet and its columns. Only with `--reports` does it add formula tabs (not created yet; the owner allowed edits to `stats` only, plus `delivery_status` for ADR-007): `dashboard` (25 KPIs for today / 7 / 30 days, incl. conversion and time per visit), `daily` (events per day), `customers` (visits, last seen), `orders`, `features`, `traffic`. Formulas use column letters from `USAGE_COLUMNS`; re-run after changing it.
 
 ## Location
-GPS via `navigator.geolocation` (prompts user); on denial falls back to `ipapi.co`. Cached in `coords` / `user_location` once; events use whatever is cached.
+GPS via `navigator.geolocation` (prompts user); on denial falls back to `ipapi.co`. Cached in `coords` / `user_location` once, with the method in `locationMethod` (`GPS`, `IP`, or `UNKNOWN` when the IP lookup failed). Locations saved before that key existed get it once on load: `null` coords = `UNKNOWN`, a city in `user_location` = `IP` (only the IP lookup fills one), otherwise `GPS`. Events use whatever is cached.
 
 ## Constraints
 - **Privacy / security:** sends name, shop, location. The endpoint URL is public in the page source and the engine has no allow-list — see ADR-006 accepted risk.

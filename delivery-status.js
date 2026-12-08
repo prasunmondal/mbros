@@ -1,15 +1,17 @@
 // Today's delivery status (day-level line + overall %) from the delivery_status tab (ADR-007).
 // The MBros app writes one row per delivery day (totals only); `note` = "late" is typed by hand.
 // Row `next_session` (deliveryDate) holds the next delivery date, set by hand or scripts/set-next-delivery.js;
-// it only picks the message and is never shown.
-// Order of checks, by IST clock:
+// it only picks the message and is never shown. Row `live_status_bar` with status "off" hides the whole box.
+// Nothing shows until the tab has been read. Order of checks, by IST clock:
 //   1. No delivery today and the next session is later: 23:00-08:00 "Good Night!", else "accepting orders".
 //   2. 23:30-02:00: "Good Night!".
 //   3. Today's row: running / late / done.
 //   4. From 02:00 until the day's first row (or noon): "loading chickens".
 const DELIVERY_STATUS_WORKSHEET = "delivery_status";
 const NEXT_SESSION_ID = "next_session";
+const LIVE_STATUS_SWITCH_ID = "live_status_bar";
 const DELIVERY_STATUS_REFRESH_MS = 2 * 60 * 1000;
+const DELIVERY_DONE_REFRESH_MS = 8 * 60 * 1000; // nothing changes much once the day's delivery is done
 const NIGHT_FROM_MINUTE = 23 * 60 + 30;
 const LOADING_FROM_MINUTE = 2 * 60;
 const LOADING_UNTIL_MINUTE = 12 * 60;
@@ -18,6 +20,7 @@ const WAITING_NIGHT_UNTIL_MINUTE = 8 * 60;
 
 let deliveryStatusRow = null;
 let nextSessionDate = ""; // yyyy-mm-dd
+let liveStatusOff = false;
 let deliveryStatusReadOk = false;
 let deliveryStatusFetchedAt = -Infinity;
 let deliveryStatusInFlight = false;
@@ -66,14 +69,19 @@ async function fetchDeliveryStatus() {
         method: "POST",
         body: JSON.stringify({
             requestId: `status-${Date.now()}`,
-            operations: [select("today", `day-${getTodayInIndia()}`), select("next", NEXT_SESSION_ID)]
+            operations: [
+                select("today", `day-${getTodayInIndia()}`),
+                select("next", NEXT_SESSION_ID),
+                select("switch", LIVE_STATUS_SWITCH_ID)
+            ]
         })
     });
     const data = await response.json();
     if (!data.success) throw new Error(data.error || "delivery status read failed");
     return {
         today: data.results[0].rows[0] || null,
-        nextSession: toIndiaDate(data.results[1].rows[0]?.deliveryDate)
+        nextSession: toIndiaDate(data.results[1].rows[0]?.deliveryDate),
+        off: String(data.results[2].rows[0]?.status || "").trim().toLowerCase() === "off"
     };
 }
 
@@ -90,7 +98,8 @@ function renderDeliveryStatus() {
     const minute = getMinuteOfDayInIndia();
     const nextLater = nextSessionDate > getTodayInIndia();
 
-    if (deliveryStatusReadOk && !row?.status && nextLater) {
+    if (!deliveryStatusReadOk || liveStatusOff) { box.hidden = true; return; }
+    if (!row?.status && nextLater) {
         const waitingNight = minute >= WAITING_NIGHT_FROM_MINUTE || minute < WAITING_NIGHT_UNTIL_MINUTE;
         showDeliveryMessage(box, waitingNight ? "is-night" : "is-waiting",
             tr(waitingNight ? "delivery_good_night" : "delivery_accepting_orders"));
@@ -101,7 +110,7 @@ function renderDeliveryStatus() {
         return;
     }
     if (!row?.status) {
-        if (deliveryStatusReadOk && minute < LOADING_UNTIL_MINUTE) showDeliveryMessage(box, "is-loading", tr("delivery_loading"));
+        if (minute < LOADING_UNTIL_MINUTE) showDeliveryMessage(box, "is-loading", tr("delivery_loading"));
         else box.hidden = true;
         return;
     }
@@ -112,9 +121,8 @@ function renderDeliveryStatus() {
 
     const late = String(row.note || "").trim().toLowerCase() === "late";
     const percent = Math.max(0, Math.min(100, Number(row.progressPercent) || 0));
-    const started = formatStatusTime(row.firstDeliveryTime);
     showDeliveryMessage(box, late ? "is-late" : "", late ? tr("delivery_late")
-        : started ? tr("delivery_running_since", { time: started }) : tr("delivery_running"));
+        : tr("delivery_running")); // start time never shown (owner, 2026-12-08)
     document.getElementById("deliveryProgressLabel").textContent = tr("delivery_progress", { percent });
     document.getElementById("deliveryProgressFill").style.width = `${percent}%`;
     document.getElementById("deliveryProgress").setAttribute("aria-valuenow", percent);
@@ -122,17 +130,21 @@ function renderDeliveryStatus() {
     document.getElementById("deliveryStatusUpdated").textContent = updated ? tr("delivery_updated", { time: updated }) : "";
 }
 
-// At most one read per DELIVERY_STATUS_REFRESH_MS; none while hidden, at 23:30-02:00 or while a read is running
+function getRefreshIntervalMs() {
+    return deliveryStatusRow?.status === "done" ? DELIVERY_DONE_REFRESH_MS : DELIVERY_STATUS_REFRESH_MS;
+}
+
+// At most one read per getRefreshIntervalMs(); none while hidden or while a read is running
 async function refreshDeliveryStatus() {
     if (document.visibilityState !== "visible" || deliveryStatusInFlight) return;
-    if (isNightInIndia(getMinuteOfDayInIndia())) return; // "Good Night!" either way
-    if (Date.now() - deliveryStatusFetchedAt < DELIVERY_STATUS_REFRESH_MS - 1000) return;
+    if (Date.now() - deliveryStatusFetchedAt < getRefreshIntervalMs() - 1000) return;
     deliveryStatusInFlight = true;
     deliveryStatusFetchedAt = Date.now();
     try {
         const status = await fetchDeliveryStatus();
         deliveryStatusRow = status.today;
         nextSessionDate = status.nextSession;
+        liveStatusOff = status.off;
         deliveryStatusReadOk = true;
     } catch (error) {
         deliveryStatusRow = null; // offline or engine error: hide rather than show stale numbers
@@ -147,4 +159,4 @@ document.addEventListener("langchange", renderDeliveryStatus);
 document.addEventListener("visibilitychange", refreshDeliveryStatus);
 renderDeliveryStatus();
 refreshDeliveryStatus();
-setInterval(() => { renderDeliveryStatus(); refreshDeliveryStatus(); }, 15 * 1000); // re-checks the clock; reads only every 2 min
+setInterval(() => { renderDeliveryStatus(); refreshDeliveryStatus(); }, 15 * 1000); // re-checks the clock; reads every 2 min (8 once done)

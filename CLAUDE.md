@@ -39,7 +39,7 @@ Deploy: `npx vercel deploy --prod` → https://mbros.vercel.app (see `.claude/co
 | `retail-calculator/` | Retail calculator page (`retail-calculator-script.js` = calc/rates/PDF, `sales-report.js` = sales log/report, `retail-calculator.css` on top of shared `../style.css`) |
 | `lang.js` (dictionaries) + `language.js` (`switchLang`, `tr(key)` for JS-built strings) | i18n, shared by both pages |
 | `log-worker.js` | Usage events queue → GridBase engine → Google Sheet (`scripts/setup-usage-sheet.js` builds the sheet and report tabs) |
-| `delivery-status.js` | Home-page delivery status + % (reads `delivery_status`, written by the MBros app; ADR-007) |
+| `delivery-status.js` | Home-page live status box (reads `delivery_status`, written by the MBros app; ADR-007; behaviour in `docs/live-status-bar.md`) |
 | `local-name-storage.js` | Syncs customer name across form fields |
 | `service-worker.js`, `pwa-installation.js`, `manifest.json` | PWA / offline |
 
@@ -80,6 +80,7 @@ Answer silently; edit only on YES. Skip entirely for trivial changes (renames, s
 - New/changed `localStorage` key or event/sheet contract? → domain file + `architecture.md` key registry
 - Architectural decision made or reversed? → new ADR / mark old one `superseded`
 - Known issue fixed or discovered? → `known-issues.md`
+- Live status bar changed in any way (`delivery-status.js`, its markup/CSS/`lang.js` keys, the `delivery_status` tab, `scripts/set-next-delivery.js`, or the MBros app's publisher / Website Live Status screen)? → **always** update `docs/live-status-bar.md` in the same change (owner, 2026-12-08). Unlike the rest of this checklist, this is not optional
 - Referenced file added/moved/deleted? → update `sources:`
 
 Mention any knowledge-file updates in the final report.

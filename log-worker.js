@@ -5,11 +5,13 @@
 const GRIDBASE_URL = "https://script.google.com/macros/s/AKfycbw1s0SXB6b6m6FcacgzinY4ha0tLoEBLwdG9Ie2ZV7mR88fybRlEL-YIw3laX5b80RJ/exec";
 const USAGE_SPREADSHEET_ID = "1F7EzLTSr24iuGWkY15A0fmaqKOL9xeyM4-V-vFmlJJY";
 const USAGE_WORKSHEET = "stats";
+// New columns go at the end, so existing sheet columns keep their order (no comments inside: scripts read it as JSON)
 const USAGE_COLUMNS = [
     "eventTime", "eventDate", "event", "detail", "value", "page",
     "visitorId", "sessionId", "visitNumber", "isNewVisitor",
     "name", "shop", "location", "coords",
-    "lang", "device", "os", "browser", "standalone", "screen", "source", "referrer"
+    "lang", "device", "os", "browser", "standalone", "screen", "source", "referrer",
+    "locationMethod"
 ];
 
 const USAGE_QUEUE_KEY = "usageQueue";
@@ -117,6 +119,12 @@ async function initLocation() {
         const c = await getCoordinates();
         localStorage.setItem("coords", `${c.lat},${c.lon}`);
         localStorage.setItem("user_location", `${c.city || ""}, ${c.region || ""}, ${c.country || ""}`.trim());
+        localStorage.setItem("locationMethod", c.accuracy); // GPS | IP | UNKNOWN
+    } else if (!localStorage.getItem("locationMethod")) {
+        // Saved before the method was recorded: only the IP lookup fills a city, a failed lookup saves "null,null"
+        const method = localStorage.getItem("coords").startsWith("null") ? "UNKNOWN"
+            : /[A-Za-z]/.test(localStorage.getItem("user_location") || "") ? "IP" : "GPS";
+        localStorage.setItem("locationMethod", method);
     }
 }
 initLocation(); // start async silently
@@ -150,6 +158,7 @@ function buildEventRow(event, detail, value) {
         shop: localStorage.getItem(userShopNameCacheKey) || "",
         location: localStorage.getItem("user_location") || "",
         coords: localStorage.getItem("coords") || "",
+        locationMethod: localStorage.getItem("locationMethod") || "",
         lang: localStorage.getItem("siteLang") || "bn",
         ...getDeviceInfo(),
         source: getTrafficSource(),
