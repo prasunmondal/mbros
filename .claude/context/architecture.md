@@ -9,7 +9,7 @@ sources: [index.html, retail-calculator/retail-calculator.html, service-worker.j
 Two static pages, no build, no framework (ADR-001). Each page loads shared global scripts via `<script>` tags at the end of `<body>`. Functions are global and wired with inline `onclick=`. Later scripts can override earlier functions of the same name.
 
 ### Script load order
-- `index.html`: `script.js` → `local-name-storage.js` → `log-worker.js` → `delivery-status.js` (uses `GRIDBASE_URL` / `USAGE_SPREADSHEET_ID` from log-worker) → `pwa-installation.js` → `lang.js` → `language.js`
+- `index.html`: `script.js` → `local-name-storage.js` → `log-worker.js` → `pwa-installation.js` → `lang.js` → `language.js` → `delivery-status.js` (last: uses `GRIDBASE_URL` / `USAGE_SPREADSHEET_ID` from log-worker and `tr()` from language.js as soon as it runs)
 - `retail-calculator.html`: `../local-name-storage.js` → jsPDF (CDN) → `retail-calculator-script.js` → `../log-worker.js` → `../pwa-installation.js` → `sales-report.js` → `../lang.js` → `../language.js`
 
 `trackEvent` (log-worker.js) is called from scripts loaded before it; that works only because calls happen on user events after load. `log-worker.js` itself logs `page_view` and wires its observers when it loads, so it must stay after the page markup.

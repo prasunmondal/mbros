@@ -323,7 +323,7 @@ button { font: inherit; cursor: pointer; }
 .delivery-progress { height: 8px; margin: 10px 0 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
 .delivery-progress-fill { display: block; height: 100%; width: 0; background: var(--whatsapp); border-radius: inherit; transition: width 0.6s ease; }
 .delivery-status-meta { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
-.delivery-live-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: rgba(214, 48, 49, 0.1); color: #c62828; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; flex: none; }
+.delivery-live-badge { width: fit-content; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: rgba(214, 48, 49, 0.1); color: #c62828; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; flex: none; }
 .delivery-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #e53935; animation: delivery-live-glow 1.4s ease-in-out infinite; }
 .delivery-status.is-night .delivery-live-badge { display: none; }
 @keyframes delivery-pulse { 50% { opacity: 0.35; } }

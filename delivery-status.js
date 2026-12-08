@@ -2,7 +2,7 @@
 // The MBros app writes one row per delivery day (totals only); `note` = "late" is typed by hand.
 // Row `next_session` (deliveryDate) holds the next delivery date, set by hand or scripts/set-next-delivery.js;
 // it only picks the message and is never shown. Row `live_status_bar` with status "off" hides the whole box.
-// Nothing shows until the tab has been read. Order of checks, by IST clock:
+// Until the first read finishes the box says "Loading…"; it hides if the read fails. Order of checks, by IST clock:
 //   1. No delivery today and the next session is later: 23:00-08:00 "Good Night!", else "accepting orders".
 //   2. 23:30-02:00: "Good Night!".
 //   3. Today's row: running / late / done.
@@ -22,6 +22,7 @@ let deliveryStatusRow = null;
 let nextSessionDate = ""; // yyyy-mm-dd
 let liveStatusOff = false;
 let deliveryStatusReadOk = false;
+let deliveryStatusFirstReadDone = false;
 let deliveryStatusFetchedAt = -Infinity;
 let deliveryStatusInFlight = false;
 
@@ -98,6 +99,7 @@ function renderDeliveryStatus() {
     const minute = getMinuteOfDayInIndia();
     const nextLater = nextSessionDate > getTodayInIndia();
 
+    if (!deliveryStatusFirstReadDone) { showDeliveryMessage(box, "is-loading", tr("delivery_checking")); return; }
     if (!deliveryStatusReadOk || liveStatusOff) { box.hidden = true; return; }
     if (!row?.status && nextLater) {
         const waitingNight = minute >= WAITING_NIGHT_FROM_MINUTE || minute < WAITING_NIGHT_UNTIL_MINUTE;
@@ -152,6 +154,7 @@ async function refreshDeliveryStatus() {
         deliveryStatusReadOk = false;
     }
     deliveryStatusInFlight = false;
+    deliveryStatusFirstReadDone = true;
     renderDeliveryStatus();
 }
 

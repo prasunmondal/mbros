@@ -40,7 +40,8 @@ The site picks the first rule that applies:
 
 | # | Situation | Box shows |
 |---|---|---|
-| 0 | `live_status_bar` is `off`, or the tab could not be read (offline, engine error, first second after load) | Nothing: the box is hidden |
+| 0a | Page just opened, first read of the tab still running | **Loading…** (amber pulsing dot, Live update badge) |
+| 0b | `live_status_bar` is `off`, or the tab could not be read (offline, engine error) | Nothing: the box hides (it may show **Loading…** for a moment first) |
 | 1 | No row for today **and** `next_session` is a later date | 11:00 PM – 8:00 AM: **Good Night!** · otherwise: **We are accepting orders** |
 | 2 | 11:30 PM – 2:00 AM | **Good Night!** |
 | 3 | No row for today, 2:00 AM – 12:00 noon | **We are loading chickens as per your order** |
@@ -77,9 +78,9 @@ If `next_session` is not set on a day without delivery, rule 3 applies and the b
 
 | Part | Shown when |
 |---|---|
-| Status dot | Running (green, pulsing), late (amber, pulsing), loading (amber, pulsing), accepting orders (green, steady). Hidden at night |
+| Status dot | Running (green, pulsing), late (amber, pulsing), loading and Loading… (amber, pulsing), accepting orders (green, steady). Hidden at night |
 | ✓ tick | Done (replaces the dot) |
-| **Live update** badge (red glowing dot) | Every state except Good Night |
+| **Live update** badge (red glowing dot), top left of the box above the status line | Every state except Good Night |
 | Progress bar + "Today's deliveries: 58% complete" + "Updated 8:05 AM" | Running and late only |
 | "Now accepting orders for the next delivery →" | Done only |
 
@@ -93,6 +94,7 @@ Below the box is the **Delivery / Order** call button (Raju). It is not part of 
 |---|---|---|
 | `delivery_live` | Live update | লাইভ আপডেট |
 | `delivery_good_night` | Good Night! | শুভ রাত্রি! |
+| `delivery_checking` | Loading… | লোড হচ্ছে… |
 | `delivery_loading` | We are loading chickens as per your order | আপনার অর্ডার অনুযায়ী মুরগি লোড করা হচ্ছে |
 | `delivery_running` | Today's deliveries are on the way | আজকের ডেলিভারি চলছে |
 | `delivery_late` | Running a little late today due to heavy demand | অতিরিক্ত চাহিদার কারণে আজ ডেলিভারিতে একটু দেরি হচ্ছে |
@@ -106,7 +108,7 @@ Times are shown as `5:41 AM` in both languages. Switching language re-renders th
 
 ## How often it updates
 
-- The site reads the tab once when the page opens, then while the page is open and on screen at most:
+- The site reads the tab as soon as the page opens (`delivery-status.js` loads last in `index.html`, after `language.js`, because it needs `tr()` straight away), then while the page is open and on screen at most:
   - **once every 2 minutes**, normally;
   - **once every 8 minutes** once today's row is `done` (little changes after that).
 - No reads while the tab is in the background or the phone is locked; coming back reads at once if the last read is older than that interval.

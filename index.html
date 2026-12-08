@@ -95,7 +95,8 @@
             </div>
 
             <div id="deliveryStatus" class="delivery-status" aria-live="polite" hidden>
-                <p class="delivery-status-line"><span class="delivery-status-dot" aria-hidden="true"></span><span class="delivery-status-tick" aria-hidden="true"><i class="fa-solid fa-check"></i></span><span id="deliveryStatusText"></span><span class="delivery-live-badge"><span class="delivery-live-dot" aria-hidden="true"></span><span data-translate="delivery_live"></span></span></p>
+                <span class="delivery-live-badge"><span class="delivery-live-dot" aria-hidden="true"></span><span data-translate="delivery_live"></span></span>
+                <p class="delivery-status-line"><span class="delivery-status-dot" aria-hidden="true"></span><span class="delivery-status-tick" aria-hidden="true"><i class="fa-solid fa-check"></i></span><span id="deliveryStatusText"></span></p>
                 <a href="#order" class="delivery-next-order"><span data-translate="delivery_next_orders"></span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                 <div id="deliveryProgress" class="delivery-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="deliveryProgressLabel">
                     <span id="deliveryProgressFill" class="delivery-progress-fill"></span>
@@ -418,11 +419,11 @@
 <script src="script.js"></script>
 <script src="local-name-storage.js"></script>
 <script src="log-worker.js"></script>
-<script src="delivery-status.js"></script>
 <script src="pwa-installation.js"></script>
 
 <script src="lang.js"></script>
 <script src="language.js"></script>
+<script src="delivery-status.js"></script>
 
 </body>
 </html>
