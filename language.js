@@ -14,9 +14,11 @@ function switchLang(lang){
 function applyLang(lang){
     document.documentElement.lang = lang;
 
+    // {year} = this year, in the language's digits (footer copyright)
+    const year = new Intl.NumberFormat(lang === "bn" ? "bn-IN" : "en-IN", { useGrouping: false }).format(new Date().getFullYear());
     document.querySelectorAll("[data-translate]").forEach(el => {
         let key = el.getAttribute("data-translate");
-        el.innerHTML = translations[lang][key];
+        el.innerHTML = translations[lang][key].replace("{year}", year);
     });
 
     document.querySelectorAll("[data-translate-placeholder]").forEach(el => {

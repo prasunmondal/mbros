@@ -11,9 +11,9 @@ const translations = {
 
         // Hero
         hero_eyebrow: "Wholesale fresh chicken · Daily delivery",
-        hero_title: "Fresh farm chicken, delivered to your shop every day",
+        hero_title: "Today's freshest chicken, at your shop.",
         subtitle: "For shops only. Digital accounts with SMS alerts for every transaction.",
-        order_whatsapp: "Order on WhatsApp",
+        order_whatsapp: "Order Now",
         call_now: "Call Now",
 
         // Quick actions
@@ -112,7 +112,7 @@ const translations = {
         delivery_loading: "We are loading chickens as per your order",
         delivery_progress: "Today's deliveries: {percent}% complete",
         delivery_updated: "Updated {time}",
-        site_footer: "© 2026 Mondal Brothers.",
+        site_footer: "© {year} Mondal Brothers.",
 
         // Messages and alerts built in script.js
         order_msg: "Hello, I am {name}. I want to order {qty}.",
@@ -141,9 +141,9 @@ const translations = {
 
         // Hero
         hero_eyebrow: "পাইকারি ফ্রেশ মুরগি · রোজ ডেলিভারি",
-        hero_title: "প্রতিদিন বাছাই করা সেরা মুরগি, সরাসরি আপনার দোকানে",
+        hero_title: "আজকের সবচেয়ে তাজা মুরগি, আপনার দোকানে।",
         subtitle: "শুধু দোকানের জন্য। ডিজিটাল হিসাব, প্রতিটি লেনদেনে SMS অ্যালার্ট।",
-        order_whatsapp: "WhatsApp-এ অর্ডার করুন",
+        order_whatsapp: "অর্ডার করুন",
         call_now: "এখনই কল করুন",
 
         // Quick actions
@@ -242,7 +242,7 @@ const translations = {
         delivery_loading: "আপনার অর্ডার অনুযায়ী মুরগি লোড করা হচ্ছে",
         delivery_progress: "আজকের ডেলিভারি: {percent}% সম্পন্ন",
         delivery_updated: "আপডেট {time}",
-        site_footer: "© ২০২৬ মন্ডল ব্রাদার্স।",
+        site_footer: "© {year} মন্ডল ব্রাদার্স।",
 
         // Messages and alerts built in script.js
         order_msg: "নমস্কার, আমি {name}। আমি {qty} অর্ডার করতে চাই।",
