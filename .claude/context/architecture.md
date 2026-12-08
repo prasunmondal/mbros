@@ -1,7 +1,7 @@
 ---
 status: VERIFIED
 last_verified: 2026-12-08
-sources: [index.html, retail-calculator/retail-calculator.html, service-worker.js, icons.css, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, delivery-status.js, local-name-storage.js, vercel.json, .vercelignore]
+sources: [index.html, style.css, fonts/, retail-calculator/retail-calculator.html, service-worker.js, icons.css, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, delivery-status.js, local-name-storage.js, vercel.json, .vercelignore]
 ---
 # Architecture
 
@@ -22,7 +22,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 
 ## PWA
 - `manifest.json`: standalone, theme `#f8b400`, start `./index.html`.
-- `service-worker.js`: precaches `urlsToCache` on install, **network-first** fetch for same-origin GETs (cache is only the offline fallback), deletes old caches on activate. Bump `CACHE_NAME` (`mb-poultry-cache-vN`) when the `urlsToCache` list changes.
+- `service-worker.js`: precaches `urlsToCache` on install, **network-first** fetch for same-origin GETs (cache is only the offline fallback) except `fonts/`, which is cache-first, deletes old caches on activate. Bump `CACHE_NAME` (`mb-poultry-cache-vN`) when the `urlsToCache` list changes.
 - `script.js` reloads the page on `controllerchange` so a new SW takes effect.
 - `pwa-installation.js`: captures `beforeinstallprompt`, shows `#installBtn`, remembers `pwaInstalled`.
 
@@ -49,7 +49,8 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 | GridBase Apps Script engine → Google Sheet | Usage events (ADR-006) |
 | `ipapi.co/json` | IP geolocation fallback |
 | cdnjs: jsPDF 2.5.1 | PDF export (calculator) |
-| Google Fonts: Poppins + Hind Siliguri, weights 400/600/700 only | Typography |
+
+Fonts are self-hosted in `fonts/` (2026-12-08; faster first view, works offline, no Google request): Poppins latin + latin-ext (latin-ext holds ₹) and Hind Siliguri bengali, weights 400/600/700, declared at the top of `style.css`; `hind-siliguri-400-bengali` is preloaded. `vercel.json` serves `fonts/` as immutable for a year, so a changed font needs a new file name.
 
 Icons are self-hosted in `icons.css`: the Font Awesome Free 6.5.1 SVGs the site uses, as CSS masks on the usual `<i class="fa-solid fa-x">` markup. A new icon must be added there (copy the SVG from the `@fortawesome/fontawesome-free@6.5.1` package). CDN assets (fonts, jsPDF) are not precached → PDF export may fail offline.
 

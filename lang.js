@@ -122,8 +122,10 @@ const translations = {
         prebook_msg_qty: "Quantity: {value} kg",
         prebook_msg_confirm: "Please confirm availability 😊",
         share_unsupported: "Sharing is not supported on this device. Try the WhatsApp button.",
-        upi_limit: "UPI limit is ₹1,00,000. Please split the payment.",
-        upi_fallback: "If your UPI app did not open, please pay manually using your UPI app.",
+        pay_above_limit_qr: "For payments above ₹2,000, please scan the QR code above.",
+        pay_blank_hint: "You can type the amount in your UPI app (up to ₹2,000). For more, scan the QR.",
+        pay_on_phone: "To pay, scan the QR with any UPI app on your phone.",
+        upi_fallback: "UPI app did not open? Scan the QR or copy the UPI ID below.",
         copied_value: "Copied: {text}"
     },
 
@@ -246,8 +248,10 @@ const translations = {
         prebook_msg_qty: "পরিমাণ: {value} কেজি",
         prebook_msg_confirm: "দয়া করে জানাবেন মাল পাওয়া যাবে কিনা 😊",
         share_unsupported: "এই ডিভাইসে শেয়ার করা যাচ্ছে না। WhatsApp বোতামটি ব্যবহার করুন।",
-        upi_limit: "UPI-তে সর্বোচ্চ ₹১,০০,০০০ দেওয়া যায়। টাকা ভাগ করে পাঠান।",
-        upi_fallback: "UPI অ্যাপ না খুললে, নিজের UPI অ্যাপ থেকে টাকা পাঠান।",
+        pay_above_limit_qr: "₹২,০০০-এর বেশি পেমেন্টের জন্য উপরের QR কোড স্ক্যান করুন।",
+        pay_blank_hint: "টাকার পরিমাণ UPI অ্যাপে লিখতে পারবেন (₹২,০০০ পর্যন্ত)। এর বেশি হলে QR স্ক্যান করুন।",
+        pay_on_phone: "পেমেন্ট করতে ফোনের যেকোনো UPI অ্যাপ দিয়ে QR স্ক্যান করুন।",
+        upi_fallback: "UPI অ্যাপ খোলেনি? QR স্ক্যান করুন বা নিচের UPI ID কপি করুন।",
         copied_value: "কপি হয়েছে: {text}"
     }
 

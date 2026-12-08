@@ -143,14 +143,14 @@ function copyToClipboard(elementId) {
   navigator.clipboard.writeText(text).then(() => showToast(tr("copied_value", { text })));
 }
 
-function showToast(message) {
+function showToast(message, durationMs = 1500) {
   const toast = document.getElementById("copyToast");
   toast.innerText = message;  // Use innerText to avoid issues
   toast.classList.add("show");
 
   setTimeout(() => {
     toast.classList.remove("show");
-  }, 1500);
+  }, durationMs);
 }
 
 
@@ -165,37 +165,61 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-function payViaUpiSmart() {
-    const upiId = "prsnmondal@ybl";
-    const payeeName = "Prasun Mondal";
-    const note = "Payment to Mondal Brothers";
+const UPI_LINK_MAX_AMOUNT = 2000; // UPI apps refuse payment links to a personal UPI ID above this, even when the amount is typed in the app; the QR works
+const UPI_APP_OPEN_WAIT_MS = 2000;
+const HAS_UPI_APPS = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // iPadOS reports itself as a Mac
 
-    const amountVal = Number(document.getElementById("amt")?.value);
-
-    let upiUrl =
-        `upi://pay` +
-        `?pa=${encodeURIComponent(upiId)}` +
-        `&pn=${encodeURIComponent(payeeName)}` +
-        `&cu=INR` +
-        `&tn=${encodeURIComponent(note)}`;
-
-    // Amount OPTIONAL
-    if (amountVal && amountVal > 0) {
-        if (amountVal > 100000) {
-            alert(tr("upi_limit"));
-            return;
-        }
-        upiUrl += `&am=${amountVal.toFixed(2)}`;
-    }
-
-    trackEvent("upi_pay_click", "", amountVal || "");
-    window.location.href = upiUrl;
-
-    // Fallback message (for desktop / no UPI apps)
-    setTimeout(() => {
-        alert(tr("upi_fallback"));
-    }, 1200);
+// "" when blank, else the amount rounded to paise (NaN for text the number box rejects)
+function getEnteredAmount() {
+    const text = document.getElementById("amt").value.trim();
+    return text === "" ? "" : Math.round(Number(text) * 100) / 100;
 }
+
+// Pay button: on phones only, blank (amount typed in the app) or ₹1 - ₹2,000; above that the QR
+function updatePayState() {
+    const amount = getEnteredAmount();
+    const overLimit = amount > UPI_LINK_MAX_AMOUNT;
+    const hint = document.getElementById("payHint");
+    document.querySelector(".pay-row").hidden = !HAS_UPI_APPS;
+    document.getElementById("payNowBtn").hidden = !(amount === "" || (amount > 0 && !overLimit));
+    document.getElementById("qrAmountNote").hidden = !overLimit;
+    hint.hidden = HAS_UPI_APPS && amount !== "";
+    hint.setAttribute("data-translate", HAS_UPI_APPS ? "pay_blank_hint" : "pay_on_phone");
+    hint.textContent = tr(hint.getAttribute("data-translate"));
+}
+
+function payViaUpiSmart() {
+    const amount = getEnteredAmount();
+    const shopName = (localStorage.getItem("customerName") || "").trim();
+    const params = new URLSearchParams({
+        pa: document.getElementById("upiID").textContent.trim(),
+        pn: document.getElementById("upiName").textContent.trim(),
+        cu: "INR",
+        tn: (shopName ? `Mondal Brothers - ${shopName}` : "Payment to Mondal Brothers").slice(0, 50)
+    });
+    if (amount !== "") params.set("am", amount.toFixed(2));
+
+    trackEvent("upi_pay_click", "", amount);
+    let appOpened = false;
+    const markOpened = () => { appOpened = true; };
+    document.addEventListener("visibilitychange", markOpened, { once: true });
+    window.addEventListener("blur", markOpened, { once: true });
+    window.location.href = `upi://pay?${params.toString().replaceAll("+", "%20")}`; // some UPI apps show "+" for spaces
+
+    setTimeout(() => {
+        document.removeEventListener("visibilitychange", markOpened);
+        window.removeEventListener("blur", markOpened);
+        if (!appOpened) showToast(tr("upi_fallback"), 4000);
+    }, UPI_APP_OPEN_WAIT_MS);
+}
+
+const amountInput = document.getElementById("amt");
+amountInput.addEventListener("input", updatePayState);
+amountInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !document.getElementById("payNowBtn").hidden) payViaUpiSmart();
+});
+document.addEventListener("langchange", updatePayState);
 
 // Pre-Order
 function sendOccasionBooking() {

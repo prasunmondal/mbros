@@ -1,6 +1,6 @@
 ---
 status: VERIFIED
-last_verified: 2026-10-30
+last_verified: 2026-12-08
 sources: [index.html, lang.js, script.js, retail-calculator/retail-calculator-script.js]
 ---
 # Business context
@@ -27,7 +27,7 @@ Mondal Brothers supplies fresh farm chicken **wholesale to shops** (no hotels fo
 - Ordering is **next-day**: "Order for Tomorrow". Orders are a WhatsApp message to the business number; no in-app confirmation or cart.
 - Quantity may be given in kg **or** pieces (or both).
 - Pre-booking asks for name, occasion, date, qty (kg) and requests availability confirmation — the business confirms manually.
-- Payment: UPI (deep link with optional amount, max ₹1,00,000 per UPI txn) or bank transfer (Canara Bank current account). Payment is not verified by the site.
+- Payment: UPI (deep link on phones, amount typed on the site or in the UPI app, up to ₹2,000; above that, or on a computer, the customer scans the QR) or bank transfer (Canara Bank current account). Payment is not verified by the site.
 - New shops sign up by WhatsApp message.
 - Referral messages advertise: quality, fair prices, on-time delivery, computerised accounting with transaction SMS and statements.
 - Retail calculator: amounts rounded to 2 decimals, kg to 3. Times are IST (Asia/Kolkata).

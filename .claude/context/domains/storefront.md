@@ -1,6 +1,6 @@
 ---
 status: VERIFIED
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 sources: [index.html, delivery-status.js, script.js, local-name-storage.js, style.css, lang.js, language.js]
 ---
 # Storefront (index.html)
@@ -17,7 +17,7 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 | Quick actions | 3 tiles: order, pre-book (opens occasion tab), pay. Calculator tile commented out (disabled 2026-11-25) | `index.html` |
 | Why us | 4 feature cards. Copy limited to claims the business already makes (quality, fair price, on-time, computerised accounts) | `index.html` |
 | `#order` | Tabbed card (`showOrderTab('tomorrow'|'occasion')`). Tomorrow: `#orderForm` requires kg or pieces (`#qtyError`), sends "Hello, I am {name}. I want to order {qty}." to `wa.me/{whatsappNumber}`. Occasion: `sendOccasionBooking()`; `#occDate` min = tomorrow | `script.js` |
-| `#pay` | UPI card (QR, `payViaUpiSmart` with optional amount, rejects > ₹1,00,000) + bank card; values copy via `.copyable` click or copy buttons | `script.js` |
+| `#pay` | UPI card (QR, `payViaUpiSmart` builds the `upi://pay` link from `#upiID` / `#upiName` on the page, adds `am` when an amount is typed and the saved `customerName` to the note. `updatePayState`: phones only (`HAS_UPI_APPS`; on computers the amount row is hidden and `#payHint` says scan the QR with your phone); Pay Now `#payNowBtn` shows when blank (amount typed in the UPI app, hint says up to ₹2,000) or ₹1 – ₹2,000 (`UPI_LINK_MAX_AMOUNT`); above that it hides and the red `#qrAmountNote` says scan the QR. The "app did not open" toast shows only if the page never lost focus within 2 s. Reason: UPI apps refuse payment links to a personal UPI ID above ₹2,000 (owner, 2026-12-08)) + bank card; values copy via `.copyable` click or copy buttons | `script.js` |
 | Calculator promo | Commented out (disabled 2026-11-25); links to `retail-calculator/` | `index.html` |
 | `#pay` UPI card | QR + "Share QR" (`shareUpiQr`: shares QR image + details via `navigator.share` with files, falls back to text-only share, then WhatsApp; event `Click: Share UPI QR`). Each UPI account is a `.upi-account` inner card; share text is built from those cards, so edit details only in `index.html` | `index.html`, `script.js` |
 | `#pay` Bank card | `<details id="bankCard" class="card card-collapse">`; `script.js` opens it on load only at ≥720px, so phones see it collapsed | `index.html`, `script.js` |
