@@ -483,6 +483,8 @@ body.lang-picker-open { overflow: hidden; }
 #refer   { --band: #fdeee2; --band-accent: #d9792b; }
 #contact { --band: #f2ece1; }
 .why-us { padding-block: 24px; }
+.why-us .section-desc strong { color: var(--gold-deep); }
+.why-us .section-desc + .feature-grid { margin-top: 12px; }
 .why-us .feature-grid { gap: 8px; }
 /* Compact cards: icon beside the title, short line under it */
 .why-us .feature {
@@ -521,6 +523,7 @@ body.lang-picker-open { overflow: hidden; }
 }
 
 .section-title + .feature-grid,
+.section-desc + .feature-grid,
 .section-desc + .card,
 .section-desc + .pay-grid { margin-top: 20px; }
 

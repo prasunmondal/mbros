@@ -6,7 +6,7 @@ sources: [index.html, lang.js, script.js, retail-calculator/retail-calculator-sc
 # Business context
 
 ## Purpose
-Mondal Brothers supplies fresh farm chicken **wholesale to shops** (no hotels for now, owner 2026-12-08) with daily delivery. The site is a lightweight digital storefront plus a free utility that keeps retail shopkeepers engaged with the brand. Tagline: "Exclusive for Shops | Premium Quality | Modern Accounting with Daily SMS".
+Mondal Brothers supplies fresh farm chicken **wholesale to shops** (no hotels for now, owner 2026-12-08) with daily delivery. In business 40+ years (owner, 2026-12-08; shown in the "Why shops choose us" line, `why_desc`). The site is a lightweight digital storefront plus a free utility that keeps retail shopkeepers engaged with the brand. Tagline: "Exclusive for Shops | Premium Quality | Modern Accounting with Daily SMS".
 
 ## Users
 - **Shop owners (customers)** — mostly on Android phones, many prefer Bengali. Order, pay dues, refer other shops.

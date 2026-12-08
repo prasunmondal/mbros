@@ -30,6 +30,7 @@ const translations = {
 
         // Why us
         why_title: "Why shops choose us",
+        why_desc: "With <strong>40+ years</strong> of experience, we offer:",
         f_quality_t: "Premium quality",
         f_quality_d: "Fresh chicken your customers trust.",
         f_price_t: "Fair prices",
@@ -160,6 +161,7 @@ const translations = {
 
         // Why us
         why_title: "দোকানদাররা কেন আমাদের বেছে নেন",
+        why_desc: "<strong>৪০ বছরেরও বেশি</strong> অভিজ্ঞতা নিয়ে আমরা দিই:",
         f_quality_t: "প্রিমিয়াম কোয়ালিটি",
         f_quality_d: "টাটকা চিকেন, ক্রেতাদের ভরসা।",
         f_price_t: "ন্যায্য দাম",
