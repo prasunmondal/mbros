@@ -276,8 +276,8 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* Delivery call button, below the delivery status */
-.hero-ctas-delivery { margin-top: 16px; }
-.hero-ctas-delivery .btn { font-size: 0.8rem; padding: 7px 14px; }
+.hero-ctas-delivery { margin-top: 10px; }
+.hero-ctas-delivery .btn { font-size: 0.8rem; padding: 5px 14px; min-height: 36px; }
 
 .hero-ctas .btn-primary {
   background: var(--ink);

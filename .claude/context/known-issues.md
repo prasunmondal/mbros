@@ -25,6 +25,7 @@ Keep entries short. Mark `FIXED (date)` rather than deleting for one cycle, then
 
 ## Data inconsistencies
 - Daily report groups by `recordTimestamp` date, but transaction modal and `deleteEntireDate` filter by `saleTimestamp` date. Back-dated entries added via modal can appear under a different day than expected.
+- `delivery_status` (ADR-007): an UPSERT once added a second `day-2026-12-07` row instead of updating it (2026-12-08). It could not be reproduced, so the likely cause is a hand edit of the sheet at the same moment. With duplicates the site shows the first matching row. Fix by deleting the extra row.
 
 ## Needs owner confirmation
 - IFSC placeholder `CNRB0000000` replaced with owner-confirmed `CNRB0004400`. FIXED 2026-12-07
