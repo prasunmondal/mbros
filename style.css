@@ -470,6 +470,29 @@ body.lang-picker-open { overflow: hidden; }
 /* -------------------- SECTIONS -------------------- */
 .section { margin-top: 56px; }
 
+/* Home page: each section is a full-width band in its own tint, so the page reads as a few short blocks.
+   The border-image paints the tint 100vw to each side of the centred container (body clips the overflow). */
+.why-us, #order, #pay, #refer, #contact {
+  margin-top: 0;
+  padding-block: 32px;
+  border-image: conic-gradient(var(--band) 0 0) fill 0 // 0 100vw;
+}
+.why-us   { --band: #fff3d1; --band-accent: var(--gold-deep); margin-top: 32px; }
+#order   { --band: #e6f5ec; --band-accent: var(--whatsapp); }
+#pay     { --band: #e8f1fa; --band-accent: #2f6fb3; }
+#refer   { --band: #fdeee2; --band-accent: #d9792b; }
+#contact { --band: #f2ece1; }
+.why-us .feature { background: var(--card); box-shadow: var(--shadow); }
+.section-title::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--band-accent, var(--gold));
+}
+
 .section-title {
   font-size: clamp(1.2rem, 3.5vw, 1.5rem);
   font-weight: 700;
@@ -949,7 +972,7 @@ input:focus {
 
 /* -------------------- FOOTER -------------------- */
 .footer {
-  margin-top: 64px;
+  margin-top: 0;
   padding: 28px 0 96px;
   border-top: 1px solid var(--line);
   color: var(--ink-soft);
