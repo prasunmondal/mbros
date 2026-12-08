@@ -7,7 +7,7 @@
 Most customers read Bengali; some prefer English.
 
 ## Decision
-Single global `translations` dictionary in `lang.js`; elements declare `data-translate` / `data-translate-placeholder` keys; `switchLang` applies them. First visit defaults to `bn`; choice persisted in `siteLang`.
+Single global `translations` dictionary in `lang.js`; elements declare `data-translate` / `data-translate-placeholder` keys; `switchLang` applies them. First visit shows the page in `bn` behind a language picker that asks once (2026-12-08); the choice is persisted in `siteLang`.
 
 ## Alternatives considered
 - Separate pages per language — duplication.

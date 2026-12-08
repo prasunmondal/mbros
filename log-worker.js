@@ -290,10 +290,10 @@ const sectionObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.4 });
 document.querySelectorAll("main section[id]").forEach(section => sectionObserver.observe(section));
 
-// Calls, WhatsApp links, in-page navigation, language buttons and opened collapsible cards,
+// Calls, WhatsApp links, in-page navigation, language buttons (top bar and first-visit picker) and opened collapsible cards,
 // tagged with the area they are in (section id, else its last class, e.g. "hero", "quick")
 document.addEventListener("click", e => {
-    const target = e.target.closest("a, .lang-opt, summary");
+    const target = e.target.closest("a, .lang-opt, .lang-pick, summary");
     if (!target) return;
     const where = target.closest("section, header, footer");
     const area = where ? where.id || where.classList[where.classList.length - 1] || where.tagName.toLowerCase() : "";
@@ -304,6 +304,7 @@ document.addEventListener("click", e => {
         if (!details.open) trackEvent("expand", details.id || area); // about to open
     }
     else if (target.classList.contains("lang-opt")) trackEvent("lang_switch", target.dataset.lang);
+    else if (target.classList.contains("lang-pick")) trackEvent("lang_pick", target.dataset.lang); // first-visit picker
     else if (href.startsWith("tel:")) trackEvent("call_click", target.id || area);
     else if (href.includes("wa.me")) trackEvent("whatsapp_click", target.id || area);
     else if (href.startsWith("#")) trackEvent("nav_click", `${area}→${target.dataset.trackAs || href.slice(1)}`);

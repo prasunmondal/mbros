@@ -1,6 +1,6 @@
 ---
 status: VERIFIED
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 sources: [log-worker.js, scripts/setup-usage-sheet.js, script.js, pwa-installation.js, retail-calculator/retail-calculator-script.js, index.html]
 ---
 # Telemetry (log-worker.js → GridBase)
@@ -23,6 +23,7 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | `call_click`, `whatsapp_click` | area or link id (`signupLink`) | | `tel:` / `wa.me` links |
 | `expand` | details id or area (`bankCard`, `altUpi`, `refer`) | | collapsible opened |
 | `lang_switch` | `en` / `bn` | | language buttons |
+| `lang_pick` | `en` / `bn` | | first-visit language picker |
 | `order_sent` | `N pcs` | kg | order form |
 | `prebook_sent` | `on yyyy-mm-dd` | kg | pre-booking form |
 | `upi_pay_click` | | amount | Pay button |

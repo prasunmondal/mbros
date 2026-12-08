@@ -1,6 +1,6 @@
 ---
 status: VERIFIED
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 sources: [index.html, retail-calculator/retail-calculator.html, service-worker.js, icons.css, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, delivery-status.js, local-name-storage.js, vercel.json, .vercelignore]
 ---
 # Architecture
@@ -16,8 +16,8 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 
 ## i18n
 - `lang.js` defines global `translations = { en: {...}, bn: {...} }` holding keys for **both** pages.
-- `language.js` `switchLang(lang)` sets `innerHTML` of every `[data-translate]` and `placeholder` of every `[data-translate-placeholder]`, saves `siteLang`, rewrites the sign-up WhatsApp link text, then fires a `langchange` event on `document` so text built in JS (e.g. delivery status) re-renders. Runs on `DOMContentLoaded` with default `bn`.
-- Language switcher UI exists only on `index.html`; the calculator inherits the saved language.
+- `language.js` `switchLang(lang)` saves `siteLang` and calls `applyLang(lang)`, which sets `innerHTML` of every `[data-translate]` and `placeholder` of every `[data-translate-placeholder]`, rewrites the sign-up WhatsApp link text, then fires a `langchange` event on `document` so text built in JS (e.g. delivery status) re-renders. On `DOMContentLoaded` it applies the saved language; with none saved (first visit) it renders `bn` without saving and opens the language picker (`showLangPicker`, built in JS on both pages; a choice is required and is saved via `switchLang`) (owner, 2026-12-08).
+- Both pages have the top-bar EN/বাং switcher (`.lang-opt`).
 - Strings built in JS (WhatsApp messages, alerts, report table, PDF) are **not** translated.
 
 ## PWA
