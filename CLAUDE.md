@@ -25,6 +25,7 @@ Vanilla HTML/CSS/JS. **No build step, no package.json, no backend, no tests.** B
 npx serve .                                   # local server (service worker needs http://localhost, not file://)
 for f in $(git ls-files '*.js'); do node --check "$f" || echo "FAIL $f"; done   # syntax check all JS
 bash scripts/check-context.sh                 # flag stale knowledge files
+node scripts/set-next-delivery.js 2026-12-10  # next delivery date on the home page (--clear to remove; ADR-007)
 ```
 
 Deploy: `npx vercel deploy --prod` → https://mbros.vercel.app (see `.claude/context/architecture.md#deployment`).

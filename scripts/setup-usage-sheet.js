@@ -11,15 +11,7 @@
  * Re-running rewrites the report tabs (REPLACE_ALL_DATA) and never touches event rows.
  */
 'use strict';
-const fs = require('fs');
-const path = require('path');
-
-const worker = fs.readFileSync(path.join(__dirname, '..', 'log-worker.js'), 'utf8');
-const readConst = name => {
-    const match = worker.match(new RegExp(`const ${name} = ([^;]+);`));
-    if (!match) throw new Error(`${name} not found in log-worker.js`);
-    return JSON.parse(match[1].replace(/\s+/g, ' '));
-};
+const { readConst } = require('./read-site-config');
 
 const withReports = process.argv.includes('--reports');
 const [idArg, endpointArg] = process.argv.slice(2).filter(arg => arg !== '--reports');
