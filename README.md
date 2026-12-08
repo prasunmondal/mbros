@@ -1,6 +1,6 @@
 # Mondal Brothers
 
-Website and installable web app for Mondal Brothers, a fresh-chicken supplier to shops and hotels. It has two pages: a storefront (`index.html`) and a Retail Calculator for shopkeepers (`retail-calculator/`).
+Website and installable web app for Mondal Brothers, a fresh-chicken supplier to shops. It has two pages: a storefront (`index.html`) and a Retail Calculator for shopkeepers (`retail-calculator/`).
 
 The site is plain HTML, CSS and JavaScript with no build step. To run it locally:
 

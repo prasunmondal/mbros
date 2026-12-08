@@ -12,7 +12,7 @@ const translations = {
         // Hero
         hero_eyebrow: "Wholesale fresh chicken · Daily delivery",
         hero_title: "Fresh farm chicken, delivered to your shop every day",
-        subtitle: "For shops & hotels only. Digital accounts with SMS alerts for every transaction.",
+        subtitle: "For shops only. Digital accounts with SMS alerts for every transaction.",
         order_whatsapp: "Order on WhatsApp",
         call_now: "Call Now",
 
@@ -134,7 +134,7 @@ const translations = {
         // Hero
         hero_eyebrow: "পাইকারি ফ্রেশ মুরগি · রোজ ডেলিভারি",
         hero_title: "প্রতিদিন বাছাই করা সেরা মুরগি, সরাসরি আপনার দোকানে",
-        subtitle: "শুধু দোকান ও হোটেলের জন্য। ডিজিটাল হিসাব, প্রতিটি লেনদেনে SMS অ্যালার্ট।",
+        subtitle: "শুধু দোকানের জন্য। ডিজিটাল হিসাব, প্রতিটি লেনদেনে SMS অ্যালার্ট।",
         order_whatsapp: "WhatsApp-এ অর্ডার করুন",
         call_now: "এখনই কল করুন",
 

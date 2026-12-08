@@ -6,10 +6,10 @@ sources: [index.html, lang.js, script.js, retail-calculator/retail-calculator-sc
 # Business context
 
 ## Purpose
-Mondal Brothers supplies fresh farm chicken **wholesale to shops and hotels** with daily delivery. The site is a lightweight digital storefront plus a free utility that keeps retail shopkeepers engaged with the brand. Tagline: "Exclusive for Shops | Premium Quality | Modern Accounting with Daily SMS".
+Mondal Brothers supplies fresh farm chicken **wholesale to shops** (no hotels for now, owner 2026-12-08) with daily delivery. The site is a lightweight digital storefront plus a free utility that keeps retail shopkeepers engaged with the brand. Tagline: "Exclusive for Shops | Premium Quality | Modern Accounting with Daily SMS".
 
 ## Users
-- **Shop / hotel owners (customers)** — mostly on Android phones, many prefer Bengali. Order, pay dues, refer other shops.
+- **Shop owners (customers)** — mostly on Android phones, many prefer Bengali. Order, pay dues, refer other shops.
 - **Retail shopkeepers** — use the Retail Calculator at the counter to price sales to their own walk-in customers.
 - **Owners** — Pranab Mondal (contact/phone, WhatsApp orders on +91 97340 75801), Prasun Mondal (primary UPI payee, maintains the site).
 

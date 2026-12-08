@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project identity
 
-Static, installable (PWA) website for **Mondal Brothers**, a wholesale fresh-chicken supplier delivering daily to shops and hotels (West Bengal, India). Two pages:
+Static, installable (PWA) website for **Mondal Brothers**, a wholesale fresh-chicken supplier delivering daily to shops (West Bengal, India). Two pages:
 - `index.html` — customer storefront: order for tomorrow, occasion pre-booking, payment details, contact, referral sharing.
 - `retail-calculator/retail-calculator.html` — free tool for shopkeepers: rate → kg/amount conversion, on-device sales log, PDF reports.
 
