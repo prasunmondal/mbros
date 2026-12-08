@@ -21,6 +21,10 @@ const translations = {
         qa_order: "Order for tomorrow",
         qa_prebook: "Book for an occasion",
         qa_pay: "Make a payment",
+        bar_order: "Order",
+        bar_pay: "Pay",
+        bar_call: "Call",
+        upi_show_details: "Show UPI Number & Details",
         retail_calculator: "Retail Calculator",
         new_badge: "New",
 
@@ -147,6 +151,10 @@ const translations = {
         qa_order: "আগামীকালের অর্ডার",
         qa_prebook: "অনুষ্ঠানের বুকিং",
         qa_pay: "পেমেন্ট করুন",
+        bar_order: "অর্ডার",
+        bar_pay: "পেমেন্ট",
+        bar_call: "কল",
+        upi_show_details: "UPI নম্বর ও বিস্তারিত দেখুন",
         retail_calculator: "রিটেল ক্যালকুলেটর",
         new_badge: "নতুন",
 

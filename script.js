@@ -121,7 +121,9 @@ async function shareUpiQr() {
 }
 
 // Bank details start collapsed on phones, open on wider screens (matches the 720px layout breakpoint)
-document.getElementById("bankCard").open = window.matchMedia("(min-width: 720px)").matches;
+const isWideScreen = window.matchMedia("(min-width: 720px)").matches;
+document.getElementById("bankCard").open = isWideScreen;
+document.getElementById("upiDetails").open = isWideScreen; // phones: QR first, details one tap away
 
 // Shares the contact shown in the Contact card
 function shareContact() {
@@ -220,6 +222,28 @@ amountInput.addEventListener("keydown", e => {
     if (e.key === "Enter" && !document.getElementById("payNowBtn").hidden) payViaUpiSmart();
 });
 document.addEventListener("langchange", updatePayState);
+
+// Sections rise in as they scroll into view (data attribute, so telemetry's class-based area names stay the same)
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.dataset.reveal = "shown";
+        revealObserver.unobserve(entry.target);
+    }), { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("main > section:not(.hero)").forEach(section => {
+        section.dataset.reveal = "";
+        revealObserver.observe(section);
+    });
+}
+
+// Phone bottom bar (Order / Pay / Call): shown once the hero is off screen
+const bottomBar = document.getElementById("bottomBar");
+new IntersectionObserver(([hero]) => {
+    const show = !hero.isIntersecting;
+    bottomBar.classList.toggle("is-shown", show);
+    bottomBar.inert = !show;
+    document.body.classList.toggle("bottom-bar-shown", show);
+}).observe(document.querySelector(".hero"));
 
 // Pre-Order
 function sendOccasionBooking() {

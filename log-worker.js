@@ -295,7 +295,7 @@ document.querySelectorAll("main section[id]").forEach(section => sectionObserver
 document.addEventListener("click", e => {
     const target = e.target.closest("a, .lang-opt, .lang-pick, summary");
     if (!target) return;
-    const where = target.closest("section, header, footer");
+    const where = target.closest("section, header, footer, .bottom-bar");
     const area = where ? where.id || where.classList[where.classList.length - 1] || where.tagName.toLowerCase() : "";
     const href = target.getAttribute("href") || "";
 

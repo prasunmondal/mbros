@@ -19,9 +19,9 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | `page_view` | page title | | load (log-worker) |
 | `time_on_site` | | seconds the page was visible | one per page load, on close/reload/leave (`pagehide`); sum per session = time on site |
 | `section_view` | section id (`order`, `pay`, `refer`, `contact`) | | first scroll into view per load |
-| `nav_click` | `area→target` (`hero→order`, `quick→prebook`) | | `#` links; `data-track-as` overrides target |
-| `call_click`, `whatsapp_click` | area or link id (`signupLink`) | | `tel:` / `wa.me` links |
-| `expand` | details id or area (`bankCard`, `altUpi`, `refer`) | | collapsible opened |
+| `nav_click` | `area→target` (`hero→order`, `quick→prebook`, `bottomBar→pay`) | | `#` links; `data-track-as` overrides target |
+| `call_click`, `whatsapp_click` | area or link id (`signupLink`, `barCall`) | | `tel:` / `wa.me` links |
+| `expand` | details id or area (`bankCard`, `upiDetails`, `altUpi`, `refer`) | | collapsible opened |
 | `lang_switch` | `en` / `bn` | | language buttons |
 | `lang_pick` | `en` / `bn` | | first-visit language picker |
 | `order_sent` | `N pcs` | kg | order form |
