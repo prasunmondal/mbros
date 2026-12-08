@@ -41,6 +41,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
+  font-size: 93.75%; /* 15px base (browser default 16px); every rem size follows */
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--topbar-h) + 12px);
   -webkit-text-size-adjust: 100%;
@@ -49,7 +50,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--ink);
   background: var(--bg);
@@ -483,6 +484,7 @@ body.lang-picker-open { overflow: hidden; }
 #refer   { --band: #fdeee2; --band-accent: #d9792b; }
 #contact { --band: #f2ece1; }
 .why-us { padding-block: 24px; }
+.why-us .section-desc { font-size: 0.9rem; }
 .why-us .section-desc strong { color: var(--gold-deep); }
 .why-us .section-desc + .feature-grid { margin-top: 12px; }
 .why-us .feature-grid { gap: 8px; }
@@ -625,6 +627,7 @@ input[type="date"] {
   background: #fff;
   color: var(--ink);
   font: inherit;
+  font-size: 16px; /* below 16px iPhones zoom in on focus */
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
