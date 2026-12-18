@@ -13,6 +13,7 @@ function switchLang(lang){
 // Renders the page in lang without saving it (first visit shows Bengali behind the picker)
 function applyLang(lang){
     document.documentElement.lang = lang;
+    document.documentElement.translate = lang !== "bn"; // stops Google Translate offering to translate the Bengali page
 
     // {year} = this year, in the language's digits (footer copyright)
     const year = new Intl.NumberFormat(lang === "bn" ? "bn-IN" : "en-IN", { useGrouping: false }).format(new Date().getFullYear());
