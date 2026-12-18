@@ -52,15 +52,39 @@ function getLeadFieldState(field) {
     return !isEmpty && controls.every(c => c.checkValidity()) ? "ok" : "bad";
 }
 
+// One progress segment per field, coloured like the field; tapping it scrolls to that field
+const leadSegments = leadFields.map(field => {
+    const segment = document.createElement("button");
+    segment.type = "button";
+    segment.addEventListener("click", () => scrollToLeadField(field));
+    return segment;
+});
+document.getElementById("leadProgressBar").append(...leadSegments);
+
+function scrollToLeadField(field) {
+    field.scrollIntoView({ behavior: "smooth", block: "center" });
+    const control = field.querySelector("input:checked, input:not([type=radio]):not(:disabled), textarea") || field.querySelector("input");
+    control.focus({ preventScroll: true });
+}
+
 function updateLeadFieldStates() {
     validateLeadMobile();
     leadFields.forEach(field => { field.dataset.state = getLeadFieldState(field); });
 
+    leadSegments.forEach((segment, i) => {
+        const field = leadFields[i];
+        segment.dataset.state = field.dataset.state;
+        segment.setAttribute("aria-label", field.querySelector(".field-label").textContent.replace("*", "").trim());
+    });
+
     const required = leadFields.filter(f => "required" in f.dataset);
-    const done = required.filter(f => f.dataset.state === "ok").length;
-    document.getElementById("leadProgressFill").style.width = `${(done / required.length) * 100}%`;
-    document.getElementById("leadProgressText").textContent =
-        done === required.length ? tr("lead_progress_ready") : tr("lead_progress", { done, total: required.length });
+    const optional = leadFields.filter(f => !("required" in f.dataset));
+    const countFilled = fields => fields.filter(f => f.dataset.state === "ok").length;
+    const requiredDone = countFilled(required);
+    document.getElementById("leadProgressText").textContent = tr(
+        requiredDone === required.length ? "lead_progress_ready" : "lead_progress",
+        { done: requiredDone, total: required.length, optionalDone: countFilled(optional), optionalTotal: optional.length }
+    );
 }
 
 leadForm.addEventListener("input", () => {

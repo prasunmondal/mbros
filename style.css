@@ -687,7 +687,7 @@ textarea:focus {
 .lead-dialog {
   --lead-bad: var(--danger);
   --lead-ok: #2e8b57;
-  --lead-optional: #e69b00;
+  --lead-optional: #a8dcb9; /* light green: optional and empty */
 }
 .lead-field {
   display: grid;
@@ -706,7 +706,7 @@ textarea:focus {
 .lead-field .field-label::after { margin-left: 6px; font-weight: 700; }
 .lead-field[data-state="bad"] { border-left-color: var(--lead-bad); background: #fdf2f1; }
 .lead-field[data-state="ok"] { border-left-color: var(--lead-ok); background: #f1f9f4; }
-.lead-field[data-state="optional"] { border-left-color: var(--lead-optional); background: #fff8ea; }
+.lead-field[data-state="optional"] { border-left-color: var(--lead-optional); background: #f8fcf9; }
 .lead-field[data-state="bad"] .field-label::after { content: "•"; color: var(--lead-bad); }
 .lead-field[data-state="ok"] .field-label::after { content: "✓"; color: var(--lead-ok); }
 .lead-field[data-state="bad"] input:not([type=radio]) { border-color: var(--lead-bad); }
@@ -736,9 +736,24 @@ textarea:focus {
 .lead-chip input:checked + span { border-color: var(--lead-ok); background: var(--lead-ok); color: #fff; }
 .lead-chip input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-.lead-progress { display: grid; gap: 6px; }
-.lead-progress-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
-#leadProgressFill { display: block; height: 100%; width: 0; background: var(--lead-ok); transition: width 0.3s; }
+.lead-progress {
+  position: sticky;
+  top: -20px; /* dialog padding: stick to the very top edge */
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  margin: 0 -20px;
+  padding: 10px 20px;
+  background: var(--bg, #fff);
+  box-shadow: 0 6px 8px -8px rgba(31, 26, 20, 0.35);
+}
+.lead-progress-bar { display: flex; gap: 1px; }
+/* Tall transparent button for an easy tap; the 8px strip is drawn by ::before */
+.lead-progress-bar > button { flex: 1; min-width: 0; height: 24px; padding: 8px 0; border: none; background: none; cursor: pointer; }
+.lead-progress-bar > button::before { content: ""; display: block; height: 8px; background: var(--lead-bad); opacity: 0.45; transition: background-color 0.3s, opacity 0.3s; }
+.lead-progress-bar > button[data-state="ok"]::before { background: var(--lead-ok); opacity: 1; }
+.lead-progress-bar > button[data-state="optional"]::before { background: var(--lead-optional); opacity: 1; }
+.lead-progress-bar > button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
 /* Saving overlay */
 .lead-saving {
@@ -762,7 +777,7 @@ textarea:focus {
   animation: lead-spin 0.8s linear infinite;
 }
 @keyframes lead-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .lead-spinner { animation-duration: 2.4s; } .lead-field, #leadProgressFill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lead-spinner { animation-duration: 2.4s; } .lead-field, .lead-progress-bar > button::before { transition: none; } }
 
 .qty-row {
   display: flex;
