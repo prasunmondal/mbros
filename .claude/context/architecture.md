@@ -16,7 +16,7 @@ Two static pages, no build, no framework (ADR-001). Each page loads shared globa
 
 ## i18n
 - `lang.js` defines global `translations = { en: {...}, bn: {...} }` holding keys for **both** pages.
-- `language.js` `switchLang(lang)` saves `siteLang` and calls `applyLang(lang)`, which sets `innerHTML` of every `[data-translate]` and `placeholder` of every `[data-translate-placeholder]`, rewrites the sign-up WhatsApp link text, then fires a `langchange` event on `document` so text built in JS (e.g. delivery status) re-renders. On `DOMContentLoaded` it applies the saved language; with none saved (first visit) it renders `bn` without saving and opens the language picker (`showLangPicker`, built in JS on both pages; a choice is required and is saved via `switchLang`) (owner, 2026-12-08).
+- `language.js` `switchLang(lang)` saves `siteLang` and calls `applyLang(lang)`, which sets `<html lang>` and `translate` (`no` while Bengali so Chrome does not offer Google Translate; both pages also ship `translate="no"` for the default `bn`), `innerHTML` of every `[data-translate]` and `placeholder` of every `[data-translate-placeholder]`, then fires a `langchange` event on `document` so text built in JS (e.g. delivery status) re-renders. On `DOMContentLoaded` it applies the saved language; with none saved (first visit) it renders `bn` without saving and opens the language picker (`showLangPicker`, built in JS on both pages; a choice is required and is saved via `switchLang`) (owner, 2026-12-08).
 - Both pages have the top-bar EN/বাং switcher (`.lang-opt`).
 - Strings built in JS (WhatsApp messages, alerts, report table, PDF) are **not** translated.
 
