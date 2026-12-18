@@ -425,80 +425,98 @@
         </div>
         <p class="small-info" data-translate="lead_desc"></p>
 
-        <label class="field-label" for="leadName" data-translate="lead_name_label"></label>
-        <input type="text" id="leadName" name="name" autocomplete="name" required />
-
-        <label class="field-label" for="leadMobile" data-translate="lead_mobile_label"></label>
-        <input type="tel" id="leadMobile" name="mobile" autocomplete="tel" inputmode="tel"
-               pattern="(\+91|0)? ?[6-9][0-9]{4} ?[0-9]{5}" maxlength="15" required />
-
-        <label class="field-label" for="leadAddress" data-translate="lead_location_label"></label>
-        <input type="text" id="leadAddress" name="address" autocomplete="street-address"
-               data-translate-placeholder="lead_address_ph" required />
-        <div class="lead-gps">
-            <button type="button" id="leadGpsBtn" class="btn btn-ghost" onclick="captureLeadLocation()">
-                <span data-translate="lead_gps_btn"></span>
-            </button>
-            <span id="leadGpsStatus" class="small-info" aria-live="polite"></span>
+        <div class="lead-progress" aria-live="polite">
+            <span class="lead-progress-bar"><span id="leadProgressFill"></span></span>
+            <span id="leadProgressText" class="small-info"></span>
         </div>
 
-        <label class="field-label" for="leadBusinessType" data-translate="lead_business_label"></label>
-        <select id="leadBusinessType" name="businessType" required>
-            <option value="" data-translate="lead_select"></option>
-            <option value="Retail shop" data-translate="lead_biz_retail"></option>
-            <option value="Hotel / Restaurant" data-translate="lead_biz_hotel"></option>
-            <option value="Caterer" data-translate="lead_biz_caterer"></option>
-            <option value="Wholesaler" data-translate="lead_biz_wholesaler"></option>
-            <option value="Other" data-translate="lead_biz_other"></option>
-        </select>
+        <div class="lead-field" data-required>
+            <label class="field-label" for="leadName" data-translate="lead_name_label"></label>
+            <input type="text" id="leadName" name="name" autocomplete="name" enterkeyhint="next" required />
+        </div>
 
-        <label class="field-label" for="leadProduct" data-translate="lead_product_label"></label>
-        <select id="leadProduct" name="product" required>
-            <option value="" data-translate="lead_select"></option>
-            <option value="Broiler" data-translate="lead_prod_broiler"></option>
-            <option value="Culbird" data-translate="lead_prod_culbird"></option>
-            <option value="Both" data-translate="lead_prod_both"></option>
-        </select>
+        <div class="lead-field" data-required>
+            <label class="field-label" for="leadMobile" data-translate="lead_mobile_label"></label>
+            <input type="tel" id="leadMobile" name="mobile" autocomplete="tel" inputmode="tel" enterkeyhint="next"
+                   maxlength="16" data-translate-placeholder="lead_mobile_ph" aria-describedby="leadMobileHint" required />
+            <span id="leadMobileHint" class="lead-hint" data-translate="lead_mobile_hint"></span>
+        </div>
 
-        <label class="field-label" for="leadFrequency" data-translate="lead_frequency_label"></label>
-        <select id="leadFrequency" name="orderFrequency">
-            <option value="" data-translate="lead_select"></option>
-            <option value="Daily" data-translate="lead_freq_daily"></option>
-            <option value="Alternate days" data-translate="lead_freq_alternate"></option>
-            <option value="Weekly" data-translate="lead_freq_weekly"></option>
-            <option value="Occasionally" data-translate="lead_freq_occasional"></option>
-        </select>
+        <div class="lead-field" data-required>
+            <label class="field-label" for="leadAddress" data-translate="lead_location_label"></label>
+            <input type="text" id="leadAddress" name="address" autocomplete="street-address" enterkeyhint="next"
+                   data-translate-placeholder="lead_address_ph" required />
+            <div class="lead-gps">
+                <button type="button" id="leadGpsBtn" class="btn btn-ghost" onclick="captureLeadLocation()">
+                    <span data-translate="lead_gps_btn"></span>
+                </button>
+                <span id="leadGpsStatus" class="small-info" aria-live="polite"></span>
+            </div>
+        </div>
 
-        <label class="field-label" for="leadQuantity" data-translate="lead_quantity_label"></label>
-        <input type="number" id="leadQuantity" name="orderQuantityKg" min="0" step="0.5" inputmode="decimal" />
-
-        <label class="field-label" for="leadPriority" data-translate="lead_priority_label"></label>
-        <select id="leadPriority" name="buyingPriority">
-            <option value="" data-translate="lead_select"></option>
-            <option value="Price" data-translate="lead_prio_price"></option>
-            <option value="Quality" data-translate="lead_prio_quality"></option>
-            <option value="On-time delivery" data-translate="lead_prio_delivery"></option>
-            <option value="Credit facility" data-translate="lead_prio_credit"></option>
-        </select>
-
-        <label class="field-label" for="leadSupplier" data-translate="lead_supplier_label"></label>
-        <input type="text" id="leadSupplier" name="currentSupplier" />
-
-        <fieldset class="lead-choice">
-            <legend class="field-label" data-translate="lead_regular_label"></legend>
-            <label><input type="radio" name="regularSupply" value="Yes" /> <span data-translate="lead_yes"></span></label>
-            <label><input type="radio" name="regularSupply" value="No" /> <span data-translate="lead_no"></span></label>
-            <label><input type="radio" name="regularSupply" value="Maybe" /> <span data-translate="lead_maybe"></span></label>
+        <fieldset class="lead-field" data-required>
+            <legend class="field-label" data-translate="lead_business_label"></legend>
+            <div class="lead-chips">
+                <label class="lead-chip"><input type="radio" name="businessType" value="Meat Shop" required checked /><span data-translate="lead_biz_meat_shop"></span></label>
+                <label class="lead-chip"><input type="radio" name="businessType" value="Other" required /><span data-translate="lead_biz_other"></span></label>
+            </div>
+            <input type="text" id="leadBusinessOther" name="businessTypeOther"
+                   data-translate-placeholder="lead_biz_other_ph" required disabled hidden />
         </fieldset>
 
-        <label class="field-label" for="leadNotes" data-translate="lead_notes_label"></label>
-        <textarea id="leadNotes" name="additionalNotes" rows="3"></textarea>
+        <fieldset class="lead-field" data-required>
+            <legend class="field-label" data-translate="lead_product_label"></legend>
+            <div class="lead-chips">
+                <label class="lead-chip"><input type="radio" name="product" value="Broiler Chicken" required checked /><span data-translate="lead_prod_broiler"></span></label>
+                <label class="lead-chip"><input type="radio" name="product" value="Culbird" required /><span data-translate="lead_prod_culbird"></span></label>
+            </div>
+        </fieldset>
+
+        <fieldset class="lead-field" data-required>
+            <legend class="field-label" data-translate="lead_frequency_label"></legend>
+            <div class="lead-chips">
+                <label class="lead-chip"><input type="radio" name="orderFrequency" value="Everyday" required /><span data-translate="lead_freq_everyday"></span></label>
+                <label class="lead-chip"><input type="radio" name="orderFrequency" value="1-2 times a week" required /><span data-translate="lead_freq_1_2"></span></label>
+                <label class="lead-chip"><input type="radio" name="orderFrequency" value="3-5 times a week" required /><span data-translate="lead_freq_3_5"></span></label>
+            </div>
+        </fieldset>
+
+        <div class="lead-field" data-required>
+            <label class="field-label" for="leadQuantity" data-translate="lead_quantity_label"></label>
+            <input type="number" id="leadQuantity" name="orderQuantityKg" min="1" step="0.5" inputmode="decimal"
+                   enterkeyhint="next" data-translate-placeholder="lead_quantity_ph" required />
+        </div>
+
+        <fieldset class="lead-field">
+            <legend class="field-label" data-translate="lead_priority_label"></legend>
+            <div class="lead-chips">
+                <label class="lead-chip"><input type="radio" name="buyingPriority" value="Price" /><span data-translate="lead_prio_price"></span></label>
+                <label class="lead-chip"><input type="radio" name="buyingPriority" value="Quality" /><span data-translate="lead_prio_quality"></span></label>
+                <label class="lead-chip"><input type="radio" name="buyingPriority" value="On-time delivery" /><span data-translate="lead_prio_delivery"></span></label>
+                <label class="lead-chip"><input type="radio" name="buyingPriority" value="Credit facility" /><span data-translate="lead_prio_credit"></span></label>
+            </div>
+        </fieldset>
+
+        <div class="lead-field">
+            <label class="field-label" for="leadSupplier" data-translate="lead_supplier_label"></label>
+            <input type="text" id="leadSupplier" name="currentSupplier" enterkeyhint="next" data-translate-placeholder="lead_optional_ph" />
+        </div>
+
+        <div class="lead-field">
+            <label class="field-label" for="leadNotes" data-translate="lead_notes_label"></label>
+            <textarea id="leadNotes" name="additionalNotes" rows="2" data-translate-placeholder="lead_optional_ph"></textarea>
+        </div>
 
         <p id="leadError" class="form-error" aria-live="assertive" hidden></p>
         <button type="submit" id="leadSubmit" class="btn btn-dark btn-block">
             <i class="fa-solid fa-arrow-right"></i><span data-translate="lead_submit"></span>
         </button>
     </form>
+
+    <div id="leadSaving" class="lead-saving" role="status" hidden>
+        <span class="lead-spinner" aria-hidden="true"></span>
+        <p data-translate="lead_saving"></p>
+    </div>
 
     <div id="leadDone" class="lead-done" hidden>
         <i class="fa-solid fa-check" aria-hidden="true"></i>

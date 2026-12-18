@@ -5,11 +5,15 @@ const LEAD_WORKSHEET = "leads";
 const LEAD_COLUMNS = [
     "submittedAt", "name", "mobile", "address", "latitude", "longitude",
     "businessType", "product", "orderFrequency", "orderQuantityKg", "buyingPriority",
-    "currentSupplier", "regularSupply", "additionalNotes", "source", "lang", "visitorId"
+    "currentSupplier", "additionalNotes", "source", "lang", "visitorId"
 ];
+const LEAD_MOBILE_DIGITS = /^(91|0)?[6-9]\d{9}$/; // 10-digit Indian mobile, optional +91 / 0
 
 const leadDialog = document.getElementById("leadDialog");
 const leadForm = document.getElementById("leadForm");
+const leadFields = [...leadForm.querySelectorAll(".lead-field")];
+const leadMobile = document.getElementById("leadMobile");
+const leadBusinessOther = document.getElementById("leadBusinessOther");
 let leadCoords = null; // { lat, lon } once the customer shares GPS
 let leadSource = "";
 
@@ -17,6 +21,7 @@ function openLeadForm(source) {
     leadSource = source;
     leadForm.hidden = false;
     document.getElementById("leadDone").hidden = true;
+    updateLeadFieldStates();
     leadDialog.showModal();
     trackEvent("lead_open", source);
 }
@@ -24,6 +29,54 @@ function openLeadForm(source) {
 function closeLeadForm() {
     leadDialog.close();
 }
+
+// "Other" business type asks for a typed one; disabled keeps the hidden box out of validation and FormData
+function toggleLeadBusinessOther() {
+    const isOther = leadForm.elements.businessType.value === "Other";
+    const wasHidden = leadBusinessOther.hidden;
+    leadBusinessOther.hidden = !isOther;
+    leadBusinessOther.disabled = !isOther;
+    if (isOther && wasHidden) leadBusinessOther.focus();
+}
+
+function validateLeadMobile() {
+    const digits = leadMobile.value.replace(/\D/g, "");
+    leadMobile.setCustomValidity(LEAD_MOBILE_DIGITS.test(digits) ? "" : tr("lead_mobile_hint"));
+}
+
+// ok = filled and accepted (green), optional = optional and empty (amber), bad = not accepted yet (red)
+function getLeadFieldState(field) {
+    const controls = [...field.querySelectorAll("input, textarea")].filter(c => !c.disabled);
+    const isEmpty = controls.every(c => (c.type === "radio" ? !c.checked : c.value.trim() === ""));
+    if (isEmpty && !("required" in field.dataset)) return "optional";
+    return !isEmpty && controls.every(c => c.checkValidity()) ? "ok" : "bad";
+}
+
+function updateLeadFieldStates() {
+    validateLeadMobile();
+    leadFields.forEach(field => { field.dataset.state = getLeadFieldState(field); });
+
+    const required = leadFields.filter(f => "required" in f.dataset);
+    const done = required.filter(f => f.dataset.state === "ok").length;
+    document.getElementById("leadProgressFill").style.width = `${(done / required.length) * 100}%`;
+    document.getElementById("leadProgressText").textContent =
+        done === required.length ? tr("lead_progress_ready") : tr("lead_progress", { done, total: required.length });
+}
+
+leadForm.addEventListener("input", () => {
+    toggleLeadBusinessOther();
+    updateLeadFieldStates();
+    document.getElementById("leadError").hidden = true;
+});
+
+// Enter on a one-line box moves to the next box instead of submitting
+leadForm.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "radio") return;
+    e.preventDefault();
+    const boxes = [...leadForm.querySelectorAll("input:not([type=radio]):not(:disabled), textarea")];
+    const next = boxes[boxes.indexOf(e.target) + 1];
+    if (next) next.focus();
+});
 
 function captureLeadLocation() {
     const status = document.getElementById("leadGpsStatus");
@@ -42,16 +95,23 @@ function captureLeadLocation() {
     );
 }
 
+function showLeadSaving(isSaving) {
+    document.getElementById("leadSaving").hidden = !isSaving;
+    document.getElementById("leadSubmit").disabled = isSaving;
+}
+
 leadForm.addEventListener("submit", async e => {
     e.preventDefault();
+    updateLeadFieldStates();
     const error = document.getElementById("leadError");
-    if (!leadForm.checkValidity()) {
+    const firstBad = leadFields.find(f => f.dataset.state === "bad");
+    if (firstBad) {
         error.textContent = tr("lead_invalid");
         error.hidden = false;
-        leadForm.reportValidity();
+        firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+        firstBad.querySelector("input:not(:disabled), textarea").focus({ preventScroll: true });
         return;
     }
-    error.hidden = true;
 
     const data = Object.fromEntries(new FormData(leadForm));
     const row = {
@@ -61,25 +121,24 @@ leadForm.addEventListener("submit", async e => {
         address: data.address.trim(),
         latitude: leadCoords ? leadCoords.lat : "",
         longitude: leadCoords ? leadCoords.lon : "",
-        businessType: data.businessType,
+        businessType: data.businessType === "Other" ? data.businessTypeOther.trim() : data.businessType,
         product: data.product,
-        orderFrequency: data.orderFrequency,
+        orderFrequency: data.orderFrequency || "",
         orderQuantityKg: data.orderQuantityKg === "" ? "" : Number(data.orderQuantityKg),
-        buyingPriority: data.buyingPriority,
+        buyingPriority: data.buyingPriority || "",
         currentSupplier: data.currentSupplier.trim(),
-        regularSupply: data.regularSupply || "",
         additionalNotes: data.additionalNotes.trim(),
         source: leadSource,
         lang: localStorage.getItem("siteLang") || "bn",
         visitorId: getVisitorId()
     };
 
-    const submit = document.getElementById("leadSubmit");
-    submit.disabled = true;
+    showLeadSaving(true);
     try {
         await insertRows(LEAD_WORKSHEET, LEAD_COLUMNS, [row]);
         trackEvent("lead_sent", row.businessType, row.orderQuantityKg); // no contact details in telemetry
         leadForm.reset();
+        toggleLeadBusinessOther();
         leadCoords = null;
         document.getElementById("leadGpsStatus").textContent = "";
         leadForm.hidden = true;
@@ -88,12 +147,13 @@ leadForm.addEventListener("submit", async e => {
         error.textContent = tr("lead_send_failed");
         error.hidden = false;
     } finally {
-        submit.disabled = false;
+        showLeadSaving(false);
     }
 });
 
-function translateLeadCloseLabel() {
+function translateLeadDynamicText() {
     document.querySelector("#leadDialog .lead-close").setAttribute("aria-label", tr("lead_close"));
+    updateLeadFieldStates();
 }
-document.addEventListener("langchange", translateLeadCloseLabel);
-translateLeadCloseLabel();
+document.addEventListener("langchange", translateLeadDynamicText);
+translateLeadDynamicText();
