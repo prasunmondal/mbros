@@ -1,15 +1,20 @@
 const whatsappNumber = "919734075801"
 
-// Order card tabs: "tomorrow" | "occasion"
-function showOrderTab(tab) {
-  document.querySelectorAll(".tab").forEach(btn => {
+// Tabs inside root: marks the matching .tab active and shows only its .tab-panel
+function selectTab(root, tab) {
+  root.querySelectorAll(".tab").forEach(btn => {
     const active = btn.dataset.tab === tab;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", active);
   });
-  document.querySelectorAll(".tab-panel").forEach(panel => {
+  root.querySelectorAll(".tab-panel").forEach(panel => {
     panel.hidden = panel.dataset.panel !== tab;
   });
+}
+
+// Order card tabs: "tomorrow" | "occasion"
+function showOrderTab(tab) {
+  selectTab(document.getElementById("order"), tab);
 }
 
 // Pre-booking only makes sense from tomorrow onwards

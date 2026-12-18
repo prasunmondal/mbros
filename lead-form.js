@@ -247,7 +247,6 @@ leadForm.addEventListener("submit", async e => {
 });
 
 function translateLeadDynamicText() {
-    document.querySelector("#leadDialog .lead-close").setAttribute("aria-label", tr("lead_close"));
     leadSteps.forEach((step, i) => {
         step.querySelector(".lead-step-count").textContent = tr("lead_step_count", { n: i + 1, total: leadSteps.length });
     });

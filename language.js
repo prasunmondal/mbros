@@ -27,6 +27,10 @@ function applyLang(lang){
         el.placeholder = translations[lang][key];
     });
 
+    document.querySelectorAll("[data-translate-aria]").forEach(el => {
+        el.setAttribute("aria-label", translations[lang][el.getAttribute("data-translate-aria")]);
+    });
+
     document.dispatchEvent(new Event("langchange")); // for text built in JS
 
     document.querySelectorAll(".lang-opt").forEach(el => {

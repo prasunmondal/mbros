@@ -1,7 +1,7 @@
 ---
 status: VERIFIED
 last_verified: 2026-12-18
-sources: [index.html, style.css, fonts/, retail-calculator/retail-calculator.html, service-worker.js, icons.css, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, delivery-status.js, lead-form.js, local-name-storage.js, vercel.json, .vercelignore]
+sources: [index.html, style.css, fonts/, retail-calculator/retail-calculator.html, service-worker.js, icons.css, manifest.json, pwa-installation.js, lang.js, language.js, log-worker.js, delivery-status.js, lead-form.js, feedback-form.js, local-name-storage.js, vercel.json, .vercelignore]
 ---
 # Architecture
 
@@ -9,14 +9,14 @@ sources: [index.html, style.css, fonts/, retail-calculator/retail-calculator.htm
 Two static pages, no build, no framework (ADR-001). Each page loads shared global scripts via `<script>` tags at the end of `<body>`. Functions are global and wired with inline `onclick=`. Later scripts can override earlier functions of the same name.
 
 ### Script load order
-- `index.html`: `script.js` → `local-name-storage.js` → `log-worker.js` → `pwa-installation.js` → `lang.js` → `language.js` → `delivery-status.js` → `lead-form.js` (these two use `GRIDBASE_URL` / `USAGE_SPREADSHEET_ID` / `insertRows` from log-worker and `tr()` from language.js)
+- `index.html`: `script.js` → `local-name-storage.js` → `log-worker.js` → `pwa-installation.js` → `lang.js` → `language.js` → `delivery-status.js` → `lead-form.js` → `feedback-form.js` (these use `selectTab` from script.js, `GRIDBASE_URL` / `USAGE_SPREADSHEET_ID` / `insertRows` from log-worker and `tr()` from language.js)
 - `retail-calculator.html`: `../local-name-storage.js` → jsPDF (CDN) → `retail-calculator-script.js` → `../log-worker.js` → `../pwa-installation.js` → `sales-report.js` → `../lang.js` → `../language.js`
 
 `trackEvent` (log-worker.js) is called from scripts loaded before it; that works only because calls happen on user events after load. `log-worker.js` itself logs `page_view` and wires its observers when it loads, so it must stay after the page markup.
 
 ## i18n
 - `lang.js` defines global `translations = { en: {...}, bn: {...} }` holding keys for **both** pages.
-- `language.js` `switchLang(lang)` saves `siteLang` and calls `applyLang(lang)`, which sets `<html lang>` and `translate` (`no` while Bengali so Chrome does not offer Google Translate; both pages also ship `translate="no"` for the default `bn`), `innerHTML` of every `[data-translate]` and `placeholder` of every `[data-translate-placeholder]`, then fires a `langchange` event on `document` so text built in JS (e.g. delivery status) re-renders. On `DOMContentLoaded` it applies the saved language; with none saved (first visit) it renders `bn` without saving and opens the language picker (`showLangPicker`, built in JS on both pages; a choice is required and is saved via `switchLang`) (owner, 2026-12-08).
+- `language.js` `switchLang(lang)` saves `siteLang` and calls `applyLang(lang)`, which sets `<html lang>` and `translate` (`no` while Bengali so Chrome does not offer Google Translate; both pages also ship `translate="no"` for the default `bn`), `innerHTML` of every `[data-translate]` and `placeholder` of every `[data-translate-placeholder]`, `aria-label` of every `[data-translate-aria]`, then fires a `langchange` event on `document` so text built in JS (e.g. delivery status) re-renders. On `DOMContentLoaded` it applies the saved language; with none saved (first visit) it renders `bn` without saving and opens the language picker (`showLangPicker`, built in JS on both pages; a choice is required and is saved via `switchLang`) (owner, 2026-12-08).
 - Both pages have the top-bar EN/বাং switcher (`.lang-opt`).
 - Strings built in JS (WhatsApp messages, alerts, report table, PDF) are **not** translated.
 

@@ -409,6 +409,14 @@
                     <i class="fa-solid fa-user"></i><span data-translate="lead_open_btn"></span>
                 </button>
             </div>
+
+            <div class="card feedback-card">
+                <h2 class="card-title" data-translate="fb_card_title"></h2>
+                <p data-translate="fb_card_desc"></p>
+                <button type="button" class="btn btn-outline" onclick="openFeedbackForm('contact')">
+                    <span aria-hidden="true">★</span><span data-translate="fb_open_btn"></span>
+                </button>
+            </div>
         </div>
     </section>
 
@@ -416,6 +424,71 @@
 
 <!-- New-customer form: rows go to the `leads` tab (lead-form.js) -->
 <dialog id="leadDialog" class="lead-dialog" aria-labelledby="leadTitle">
+<dialog id="feedbackDialog" class="form-dialog" aria-labelledby="feedbackTitle">
+    <form id="feedbackForm" class="form" novalidate>
+        <div class="form-dialog-head">
+            <h2 id="feedbackTitle" class="card-title" data-translate="fb_title"></h2>
+            <button type="button" class="dialog-close" onclick="closeFeedbackForm()" data-translate-aria="lead_close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab active" role="tab" aria-selected="true"
+                    data-tab="delivery" onclick="showFeedbackTab('delivery')" data-translate="fb_tab_delivery"></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"
+                    data-tab="general" onclick="showFeedbackTab('general')" data-translate="fb_tab_general"></button>
+        </div>
+
+        <div class="tab-panel fb-row" data-panel="delivery">
+            <label class="field-label" for="fbDate" data-translate="fb_date_label"></label>
+            <input type="date" id="fbDate" name="deliveryDate" required />
+        </div>
+
+        <fieldset class="fb-rating">
+            <legend class="field-label">
+                <span class="tab-panel" data-panel="delivery" data-translate="fb_rate_delivery"></span>
+                <span class="tab-panel" data-panel="general" data-translate="fb_rate_service" hidden></span>
+            </legend>
+            <div class="fb-stars">
+                <label class="fb-star"><input type="radio" name="rating" value="1" required /><span aria-hidden="true">★</span><span class="visually-hidden">1</span></label>
+                <label class="fb-star"><input type="radio" name="rating" value="2" required /><span aria-hidden="true">★</span><span class="visually-hidden">2</span></label>
+                <label class="fb-star"><input type="radio" name="rating" value="3" required /><span aria-hidden="true">★</span><span class="visually-hidden">3</span></label>
+                <label class="fb-star"><input type="radio" name="rating" value="4" required /><span aria-hidden="true">★</span><span class="visually-hidden">4</span></label>
+                <label class="fb-star"><input type="radio" name="rating" value="5" required /><span aria-hidden="true">★</span><span class="visually-hidden">5</span></label>
+            </div>
+            <p id="fbRatingWord" class="fb-rating-word" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="fb-row">
+            <label class="field-label" for="fbText" data-translate="fb_text_label"></label>
+            <textarea id="fbText" name="feedback" rows="3" data-translate-placeholder="fb_text_ph"></textarea>
+        </div>
+
+        <div class="fb-row">
+            <label class="field-label" for="fbName" data-translate="fb_name_label"></label>
+            <input type="text" id="fbName" name="name" autocomplete="name" data-translate-placeholder="lead_optional_ph" />
+        </div>
+
+        <p id="fbError" class="form-error" aria-live="assertive" hidden></p>
+        <button type="submit" id="fbSubmit" class="btn btn-dark btn-block">
+            <i class="fa-solid fa-arrow-right"></i><span data-translate="fb_submit"></span>
+        </button>
+    </form>
+
+    <div id="fbSaving" class="form-saving" role="status" hidden>
+        <span class="form-spinner" aria-hidden="true"></span>
+        <p data-translate="fb_saving"></p>
+    </div>
+
+    <div id="fbDone" class="form-done" hidden>
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+        <h2 class="card-title" data-translate="lead_done_title"></h2>
+        <p data-translate="fb_done_desc"></p>
+        <button type="button" class="btn btn-dark btn-block" onclick="closeFeedbackForm()"><span data-translate="lead_close"></span></button>
+    </div>
+</dialog>
+
 <dialog id="leadDialog" class="form-dialog" aria-labelledby="leadTitle">
     <form id="leadForm" class="form" novalidate>
         <div class="form-dialog-head">
@@ -571,6 +644,7 @@
 <script src="language.js"></script>
 <script src="delivery-status.js"></script>
 <script src="lead-form.js"></script>
+<script src="feedback-form.js"></script>
 
 </body>
 </html>

@@ -780,6 +780,26 @@ textarea:focus {
 .lead-nav > .btn { flex: 1; }
 .lead-nav > .btn[hidden] { display: none; }
 
+/* Feedback form (feedback-form.js) */
+.fb-row { display: grid; gap: 6px; }
+.fb-row[hidden] { display: none; }
+.fb-rating { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 4px 0; border: none; }
+.fb-rating legend { float: left; width: 100%; padding: 0; text-align: center; }
+.fb-rating legend [hidden] { display: none; }
+.fb-stars { display: flex; gap: 4px; }
+.fb-star { position: relative; cursor: pointer; }
+.fb-star input { position: absolute; opacity: 0; pointer-events: none; }
+.fb-star > span[aria-hidden] { display: block; padding: 2px 4px; font-size: 2.3rem; line-height: 1; color: #e4ddcc; transition: color 0.15s, transform 0.1s; }
+.fb-star:active > span[aria-hidden] { transform: scale(0.9); }
+.fb-star input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+/* Fill every star up to the chosen one */
+.fb-stars:has(input[value="1"]:checked) .fb-star:nth-child(-n+1) > span[aria-hidden],
+.fb-stars:has(input[value="2"]:checked) .fb-star:nth-child(-n+2) > span[aria-hidden],
+.fb-stars:has(input[value="3"]:checked) .fb-star:nth-child(-n+3) > span[aria-hidden],
+.fb-stars:has(input[value="4"]:checked) .fb-star:nth-child(-n+4) > span[aria-hidden],
+.fb-stars:has(input[value="5"]:checked) .fb-star:nth-child(-n+5) > span[aria-hidden] { color: #f2b01e; }
+.fb-rating-word { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+.form-dialog .tabs { margin-bottom: 0; }
 
 /* Saving overlay */
 .form-saving {

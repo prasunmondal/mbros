@@ -2,6 +2,7 @@ const nameFields = [
     document.getElementById("name"),
     document.getElementById("occName"),
     document.getElementById("leadName"),
+    document.getElementById("fbName"),
 ];
 
 function prefillName() {
