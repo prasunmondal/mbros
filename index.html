@@ -416,10 +416,11 @@
 
 <!-- New-customer form: rows go to the `leads` tab (lead-form.js) -->
 <dialog id="leadDialog" class="lead-dialog" aria-labelledby="leadTitle">
+<dialog id="leadDialog" class="form-dialog" aria-labelledby="leadTitle">
     <form id="leadForm" class="form" novalidate>
-        <div class="lead-head">
+        <div class="form-dialog-head">
             <h2 id="leadTitle" class="card-title" data-translate="lead_title"></h2>
-            <button type="button" class="lead-close" onclick="closeLeadForm()" aria-label="Close">
+            <button type="button" class="dialog-close" onclick="closeLeadForm()" data-translate-aria="lead_close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -527,12 +528,12 @@
         </div>
     </form>
 
-    <div id="leadSaving" class="lead-saving" role="status" hidden>
-        <span class="lead-spinner" aria-hidden="true"></span>
+    <div id="leadSaving" class="form-saving" role="status" hidden>
+        <span class="form-spinner" aria-hidden="true"></span>
         <p data-translate="lead_saving"></p>
     </div>
 
-    <div id="leadDone" class="lead-done" hidden>
+    <div id="leadDone" class="form-done" hidden>
         <i class="fa-solid fa-check" aria-hidden="true"></i>
         <h2 class="card-title" data-translate="lead_done_title"></h2>
         <p data-translate="lead_done_desc"></p>
