@@ -754,6 +754,16 @@ textarea:focus {
 .lead-progress-bar > button[data-state="ok"]::before { background: var(--lead-ok); opacity: 1; }
 .lead-progress-bar > button[data-state="optional"]::before { background: var(--lead-optional); opacity: 1; }
 .lead-progress-bar > button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.lead-progress-bar > button.is-step-start { margin-left: 5px; } /* wider break between steps */
+.lead-progress-bar > button:not(.is-current) { opacity: 0.55; }
+
+.lead-step { display: flex; flex-direction: column; gap: 12px; }
+.lead-step[hidden] { display: none; }
+.lead-step-title { margin: 0; font-size: 1rem; }
+.lead-step-count { color: var(--ink-soft); font-weight: 500; }
+.lead-nav { display: flex; gap: 10px; }
+.lead-nav > .btn { flex: 1; }
+.lead-nav > .btn[hidden] { display: none; }
 
 /* Saving overlay */
 .lead-saving {

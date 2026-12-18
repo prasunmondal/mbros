@@ -12,10 +12,12 @@ const LEAD_MOBILE_DIGITS = /^(91|0)?[6-9]\d{9}$/; // 10-digit Indian mobile, opt
 const leadDialog = document.getElementById("leadDialog");
 const leadForm = document.getElementById("leadForm");
 const leadFields = [...leadForm.querySelectorAll(".lead-field")];
+const leadSteps = [...leadForm.querySelectorAll(".lead-step")];
 const leadMobile = document.getElementById("leadMobile");
 const leadBusinessOther = document.getElementById("leadBusinessOther");
 let leadCoords = null; // { lat, lon } once the customer shares GPS
 let leadSource = "";
+let leadStep = 0;
 
 function openLeadForm(source) {
     leadSource = source;
@@ -24,6 +26,35 @@ function openLeadForm(source) {
     updateLeadFieldStates();
     leadDialog.showModal();
     trackEvent("lead_open", source);
+}
+
+// Shows one step; Next on steps 1-2, Submit only on the last
+function showLeadStep(index) {
+    leadStep = index;
+    leadSteps.forEach((step, i) => { step.hidden = i !== index; });
+    const isLast = index === leadSteps.length - 1;
+    document.getElementById("leadBack").hidden = index === 0;
+    document.getElementById("leadNext").hidden = isLast;
+    document.getElementById("leadSubmit").hidden = !isLast;
+    document.getElementById("leadError").hidden = true;
+    leadSegments.forEach((segment, i) => segment.classList.toggle("is-current", leadSteps[index].contains(leadFields[i])));
+    leadDialog.scrollTop = 0;
+}
+
+// Points the customer at a field that still needs fixing, opening its step first
+function showLeadFieldError(field) {
+    showLeadStep(leadSteps.findIndex(step => step.contains(field)));
+    const error = document.getElementById("leadError");
+    error.textContent = tr("lead_invalid");
+    error.hidden = false;
+    scrollToLeadField(field);
+}
+
+function goToNextLeadStep() {
+    updateLeadFieldStates();
+    const firstBad = leadFields.find(f => leadSteps[leadStep].contains(f) && f.dataset.state === "bad");
+    if (firstBad) showLeadFieldError(firstBad);
+    else showLeadStep(leadStep + 1);
 }
 
 function closeLeadForm() {
@@ -44,7 +75,7 @@ function validateLeadMobile() {
     leadMobile.setCustomValidity(LEAD_MOBILE_DIGITS.test(digits) ? "" : tr("lead_mobile_hint"));
 }
 
-// ok = filled and accepted (green), optional = optional and empty (amber), bad = not accepted yet (red)
+// ok = filled and accepted (green), optional = optional and empty (light green), bad = not accepted yet (red)
 function getLeadFieldState(field) {
     const controls = [...field.querySelectorAll("input, textarea")].filter(c => !c.disabled);
     const isEmpty = controls.every(c => (c.type === "radio" ? !c.checked : c.value.trim() === ""));
@@ -56,10 +87,18 @@ function getLeadFieldState(field) {
 const leadSegments = leadFields.map(field => {
     const segment = document.createElement("button");
     segment.type = "button";
-    segment.addEventListener("click", () => scrollToLeadField(field));
+    segment.addEventListener("click", () => {
+        showLeadStep(leadSteps.findIndex(step => step.contains(field)));
+        scrollToLeadField(field);
+    });
     return segment;
 });
+leadSegments.forEach((segment, i) => {
+    const stepOf = field => leadSteps.findIndex(step => step.contains(field));
+    if (i > 0 && stepOf(leadFields[i]) !== stepOf(leadFields[i - 1])) segment.classList.add("is-step-start");
+});
 document.getElementById("leadProgressBar").append(...leadSegments);
+showLeadStep(0);
 
 function scrollToLeadField(field) {
     field.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -93,30 +132,64 @@ leadForm.addEventListener("input", () => {
     document.getElementById("leadError").hidden = true;
 });
 
-// Enter on a one-line box moves to the next box instead of submitting
+// Enter on a one-line box moves to the next box of the step, then to the next step; never submits
 leadForm.addEventListener("keydown", e => {
     if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "radio") return;
     e.preventDefault();
-    const boxes = [...leadForm.querySelectorAll("input:not([type=radio]):not(:disabled), textarea")];
+    const boxes = [...leadSteps[leadStep].querySelectorAll("input:not([type=radio]):not(:disabled), textarea")];
     const next = boxes[boxes.indexOf(e.target) + 1];
     if (next) next.focus();
+    else if (leadStep < leadSteps.length - 1) goToNextLeadStep();
 });
 
+// GPS → coordinates, then OpenStreetMap Nominatim turns them into an address for the address box
 function captureLeadLocation() {
     const status = document.getElementById("leadGpsStatus");
+    const button = document.getElementById("leadGpsBtn");
     if (!navigator.geolocation) {
         status.textContent = tr("lead_gps_failed");
         return;
     }
     status.textContent = tr("lead_gps_wait");
+    button.disabled = true;
     navigator.geolocation.getCurrentPosition(
-        pos => {
+        async pos => {
             leadCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-            status.textContent = tr("lead_gps_done");
+            const address = await getAddressFromCoords(leadCoords);
+            if (address) {
+                document.getElementById("leadAddress").value = address;
+                updateLeadFieldStates();
+                status.textContent = tr("lead_gps_done");
+            } else {
+                status.textContent = tr("lead_gps_no_address");
+            }
+            button.disabled = false;
         },
-        () => { status.textContent = tr("lead_gps_failed"); },
+        () => {
+            status.textContent = tr("lead_gps_failed");
+            button.disabled = false;
+        },
         { enableHighAccuracy: true, timeout: 15000 }
     );
+}
+
+// Short address (house/road, locality, village/town, PIN) in the site language; "" when the lookup fails
+async function getAddressFromCoords({ lat, lon }) {
+    try {
+        const lang = localStorage.getItem("siteLang") || "bn";
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${lat}&lon=${lon}&accept-language=${lang},en`);
+        if (!res.ok) return "";
+        const { address = {} } = await res.json();
+        const parts = [
+            [address.house_number, address.road].filter(Boolean).join(" "),
+            address.neighbourhood || address.suburb || address.hamlet,
+            address.village || address.town || address.city || address.county,
+            address.postcode
+        ];
+        return [...new Set(parts.filter(Boolean))].join(", ");
+    } catch {
+        return "";
+    }
 }
 
 function showLeadSaving(isSaving) {
@@ -130,10 +203,7 @@ leadForm.addEventListener("submit", async e => {
     const error = document.getElementById("leadError");
     const firstBad = leadFields.find(f => f.dataset.state === "bad");
     if (firstBad) {
-        error.textContent = tr("lead_invalid");
-        error.hidden = false;
-        firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
-        firstBad.querySelector("input:not(:disabled), textarea").focus({ preventScroll: true });
+        showLeadFieldError(firstBad);
         return;
     }
 
@@ -165,6 +235,7 @@ leadForm.addEventListener("submit", async e => {
         toggleLeadBusinessOther();
         leadCoords = null;
         document.getElementById("leadGpsStatus").textContent = "";
+        showLeadStep(0);
         leadForm.hidden = true;
         document.getElementById("leadDone").hidden = false;
     } catch {
@@ -177,6 +248,9 @@ leadForm.addEventListener("submit", async e => {
 
 function translateLeadDynamicText() {
     document.querySelector("#leadDialog .lead-close").setAttribute("aria-label", tr("lead_close"));
+    leadSteps.forEach((step, i) => {
+        step.querySelector(".lead-step-count").textContent = tr("lead_step_count", { n: i + 1, total: leadSteps.length });
+    });
     updateLeadFieldStates();
 }
 document.addEventListener("langchange", translateLeadDynamicText);
