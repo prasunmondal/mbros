@@ -659,14 +659,17 @@ textarea:focus {
   width: min(520px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
   margin: auto;
-  padding: 20px;
+  padding: 18px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(31, 26, 20, 0.25);
   background: var(--bg, #fff);
   color: var(--ink);
   overflow-y: auto;
 }
-.lead-dialog::backdrop { background: rgba(31, 26, 20, 0.55); }
+.lead-dialog::backdrop { background: rgba(31, 26, 20, 0.45); backdrop-filter: blur(2px); }
+.lead-dialog .card-title { font-size: 1.05rem; }
+.lead-dialog .small-info { font-size: 0.78rem; }
 .lead-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lead-head .card-title { margin-bottom: 0; }
 .lead-close {
@@ -683,30 +686,42 @@ textarea:focus {
 .lead-done[hidden] { display: none; }
 .lead-done > i { font-size: 2.5rem; color: var(--gold-deep); }
 
-/* Field state: red = not accepted yet, green = looks good, amber = optional and empty */
+/* Field state: red = not accepted yet, green = looks good, light green = optional and empty.
+   Shown by a thin line beside the field and the input border; no tinted boxes, to keep it calm */
 .lead-dialog {
-  --lead-bad: var(--danger);
+  --lead-bad: #d9534f;
   --lead-ok: #2e8b57;
   --lead-optional: #a8dcb9; /* light green: optional and empty */
 }
 .lead-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   margin: 0;
-  padding: 10px 12px;
+  padding: 2px 0 2px 12px;
   border: none;
-  border-left: 4px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: #fff;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  background: none;
   transition: border-color 0.2s, background-color 0.2s;
 }
 .lead-field legend { float: left; width: 100%; padding: 0; margin-bottom: 0; } /* float keeps the legend inside the box */
 .lead-field .field-label { margin-bottom: 0; }
 .lead-field .field-label::after { margin-left: 6px; font-weight: 700; }
-.lead-field[data-state="bad"] { border-left-color: var(--lead-bad); background: #fdf2f1; }
-.lead-field[data-state="ok"] { border-left-color: var(--lead-ok); background: #f1f9f4; }
-.lead-field[data-state="optional"] { border-left-color: var(--lead-optional); background: #f8fcf9; }
+.lead-field[data-state="bad"] { border-left-color: var(--lead-bad); }
+.lead-field[data-state="ok"] { border-left-color: var(--lead-ok); }
+.lead-field[data-state="optional"] { border-left-color: var(--lead-optional); }
+.lead-field .field-label { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+/* Slimmer inputs; font stays 16px so iPhones do not zoom on focus */
+.lead-field input:not([type=radio]), .lead-field textarea {
+  min-height: 42px;
+  padding: 9px 12px;
+  border-width: 1px;
+  border-radius: 10px;
+}
+.lead-field input:not([type=radio]):focus, .lead-field textarea:focus { box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.15); }
+.lead-field input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.lead-field input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .lead-field[data-state="bad"] .field-label::after { content: "•"; color: var(--lead-bad); }
 .lead-field[data-state="ok"] .field-label::after { content: "✓"; color: var(--lead-ok); }
 .lead-field[data-state="bad"] input:not([type=radio]) { border-color: var(--lead-bad); }
@@ -723,45 +738,45 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  padding: 8px 14px;
-  border: 1.5px solid var(--line);
+  padding: 6px 13px;
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: #fff;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
 }
 .lead-chip span:active { transform: scale(0.96); }
-.lead-chip input:checked + span { border-color: var(--lead-ok); background: var(--lead-ok); color: #fff; }
+.lead-chip input:checked + span { border-color: var(--lead-ok); background: #e8f5ee; color: #1f6b43; font-weight: 600; }
 .lead-chip input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 .lead-progress {
   position: sticky;
-  top: -20px; /* dialog padding: stick to the very top edge */
+  top: -18px; /* dialog padding: stick to the very top edge */
   z-index: 1;
   display: grid;
   gap: 6px;
-  margin: 0 -20px;
-  padding: 10px 20px;
+  margin: 0 -18px;
+  padding: 8px 18px;
   background: var(--bg, #fff);
   box-shadow: 0 6px 8px -8px rgba(31, 26, 20, 0.35);
 }
 .lead-progress-bar { display: flex; gap: 1px; }
-/* Tall transparent button for an easy tap; the 8px strip is drawn by ::before */
-.lead-progress-bar > button { flex: 1; min-width: 0; height: 24px; padding: 8px 0; border: none; background: none; cursor: pointer; }
-.lead-progress-bar > button::before { content: ""; display: block; height: 8px; background: var(--lead-bad); opacity: 0.45; transition: background-color 0.3s, opacity 0.3s; }
+/* Tall transparent button for an easy tap; the 4px strip is drawn by ::before */
+.lead-progress-bar > button { flex: 1; min-width: 0; height: 22px; padding: 9px 0; border: none; background: none; cursor: pointer; }
+.lead-progress-bar > button::before { content: ""; display: block; height: 4px; background: var(--lead-bad); opacity: 0.45; transition: background-color 0.3s, opacity 0.3s; }
 .lead-progress-bar > button[data-state="ok"]::before { background: var(--lead-ok); opacity: 1; }
 .lead-progress-bar > button[data-state="optional"]::before { background: var(--lead-optional); opacity: 1; }
 .lead-progress-bar > button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .lead-progress-bar > button.is-step-start { margin-left: 5px; } /* wider break between steps */
 .lead-progress-bar > button:not(.is-current) { opacity: 0.55; }
 
-.lead-step { display: flex; flex-direction: column; gap: 12px; }
+.lead-step { display: flex; flex-direction: column; gap: 18px; }
 .lead-step[hidden] { display: none; }
-.lead-step-title { margin: 0; font-size: 1rem; }
+.lead-step-title { margin: 0; font-size: 0.95rem; font-weight: 600; }
 .lead-step-count { color: var(--ink-soft); font-weight: 500; }
-.lead-nav { display: flex; gap: 10px; }
+.lead-nav { display: flex; gap: 10px; margin-top: 4px; }
 .lead-nav > .btn { flex: 1; }
 .lead-nav > .btn[hidden] { display: none; }
 
