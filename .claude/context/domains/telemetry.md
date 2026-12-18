@@ -1,6 +1,6 @@
 ---
 status: VERIFIED
-last_verified: 2026-12-08
+last_verified: 2026-12-18
 sources: [log-worker.js, scripts/setup-usage-sheet.js, script.js, pwa-installation.js, retail-calculator/retail-calculator-script.js, index.html]
 ---
 # Telemetry (log-worker.js → GridBase)
@@ -20,12 +20,14 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | `time_on_site` | | seconds the page was visible | one per page load, on close/reload/leave (`pagehide`); sum per session = time on site |
 | `section_view` | section id (`order`, `pay`, `refer`, `contact`) | | first scroll into view per load |
 | `nav_click` | `area→target` (`hero→order`, `quick→prebook`, `bottomBar→pay`) | | `#` links; `data-track-as` overrides target |
-| `call_click`, `whatsapp_click` | area or link id (`signupLink`, `barCall`) | | `tel:` / `wa.me` links |
+| `call_click`, `whatsapp_click` | area or link id (`callDeliveryHero`, `barCall`) | | `tel:` / `wa.me` links |
 | `expand` | details id or area (`bankCard`, `upiDetails`, `altUpi`, `refer`) | | collapsible opened |
 | `lang_switch` | `en` / `bn` | | language buttons |
 | `lang_pick` | `en` / `bn` | | first-visit language picker |
 | `order_sent` | `N pcs` | kg | order form |
 | `prebook_sent` | `on yyyy-mm-dd` | kg | pre-booking form |
+| `lead_open` | `quick` / `contact` | | lead form opened |
+| `lead_sent` | business type | kg per order | lead form saved (contact details go only to the `leads` tab, never to `stats`) |
 | `upi_pay_click` | | amount | Pay button |
 | `upi_qr_share`, `contact_share` | | | share buttons |
 | `copy_detail` | element id | | copy icons / copyable values |

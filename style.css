@@ -354,6 +354,7 @@ body.lang-picker-open { overflow: hidden; }
 /* Delivery call button, below the delivery status */
 .hero-ctas-delivery { margin-top: 10px; }
 .hero-ctas-delivery .btn { font-size: 0.8rem; padding: 5px 14px; min-height: 36px; }
+.btn-contact-name { font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); }
 
 .hero-ctas .btn-primary {
   background: var(--ink);
@@ -431,6 +432,8 @@ body.lang-picker-open { overflow: hidden; }
   line-height: 1.3;
   transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
 }
+
+button.quick-tile { font-family: inherit; color: inherit; text-align: left; cursor: pointer; }
 
 .quick-tile:hover {
   transform: translateY(-2px);
@@ -618,7 +621,10 @@ body.lang-picker-open { overflow: hidden; }
 
 input[type="text"],
 input[type="number"],
-input[type="date"] {
+input[type="tel"],
+input[type="date"],
+select,
+textarea {
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
@@ -631,7 +637,11 @@ input[type="date"] {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-input:focus {
+textarea { resize: vertical; }
+
+input:focus,
+select:focus,
+textarea:focus {
   outline: none;
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(248, 180, 0, 0.2);
@@ -643,6 +653,38 @@ input:focus {
   font-weight: 600;
   color: var(--ink-soft);
 }
+
+/* New-customer lead form (lead-form.js) */
+.lead-dialog {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg, #fff);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.lead-dialog::backdrop { background: rgba(31, 26, 20, 0.55); }
+.lead-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lead-head .card-title { margin-bottom: 0; }
+.lead-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.lead-gps { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.lead-choice { display: flex; flex-wrap: wrap; gap: 8px 18px; border: none; padding: 0; margin: 0; }
+.lead-choice legend { margin-bottom: 8px; }
+.lead-choice label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.lead-done { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.lead-done[hidden] { display: none; }
+.lead-done > i { font-size: 2.5rem; color: var(--gold-deep); }
 
 .qty-row {
   display: flex;
@@ -1135,9 +1177,7 @@ body.bottom-bar-shown .toast { bottom: calc(68px + env(safe-area-inset-bottom));
   .quick-tile:last-child:nth-child(odd) { grid-column: auto; }
   .quick { margin-top: -40px; }
   .quick-grid,
-  .feature-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 4 when the calculator tile returns */
-  .quick-tile { padding: 20px; }
+  .feature-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }  .quick-tile { padding: 20px; }
   .pay-grid,
   .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   #order .card { max-width: 620px; }

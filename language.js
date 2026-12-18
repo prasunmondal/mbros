@@ -26,7 +26,6 @@ function applyLang(lang){
         el.placeholder = translations[lang][key];
     });
 
-    updateWhatsAppText(lang);
     document.dispatchEvent(new Event("langchange")); // for text built in JS
 
     document.querySelectorAll(".lang-opt").forEach(el => {
@@ -34,16 +33,6 @@ function applyLang(lang){
         el.classList.toggle("active", active);
         el.setAttribute("aria-pressed", active);
     });
-}
-
-function updateWhatsAppText(lang){
-    const btn = document.getElementById("signupLink");
-    if (!btn) return; // Not present on every page
-
-    btn.href =
-        lang === "bn" ?
-        "https://wa.me/919734075801?text=আমি নতুন দোকান হিসেবে রেজিস্টার করতে চাই" :
-        "https://wa.me/919734075801?text=I want to register as a new shop"
 }
 
 // First visit: nothing saved yet, so ask once; the choice is saved by switchLang

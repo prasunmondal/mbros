@@ -1,7 +1,7 @@
 ---
 status: VERIFIED
-last_verified: 2026-12-08
-sources: [index.html, delivery-status.js, script.js, local-name-storage.js, style.css, lang.js, language.js]
+last_verified: 2026-12-18
+sources: [index.html, delivery-status.js, lead-form.js, script.js, local-name-storage.js, style.css, lang.js, language.js]
 ---
 # Storefront (index.html)
 
@@ -15,7 +15,7 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 | Hero | Headline, "Order on WhatsApp" (scrolls to `#order`), call button | `index.html` |
 | Page feel | Each section is a full-width tinted band (`style.css`); sections rise in on scroll (`data-reveal`, a data attribute so telemetry's class-based area names don't change; off for reduced motion); buttons and tiles shrink slightly when pressed. Phones get `#bottomBar` (Order / Pay / Call) once the hero is off screen; the install button and toast move up above it | `script.js`, `style.css` |
 | Delivery status (`#deliveryStatus`, under the hero buttons, above the **Delivery / Order** button) | Live status box from the `delivery_status` tab. Full behaviour (states, times, sheet rows, refresh, controls): `docs/live-status-bar.md` (ADR-007) | `delivery-status.js` |
-| Quick actions | 3 tiles: order, pre-book (opens occasion tab), pay. Calculator tile commented out (disabled 2026-11-25) | `index.html` |
+| Quick actions | 4 tiles: order, pre-book (opens occasion tab), pay, become a customer (`<button>`, opens the lead form). Calculator tile commented out (disabled 2026-11-25) | `index.html` |
 | Why us | 4 feature cards. Copy limited to claims the business already makes (quality, fair price, on-time, computerised accounts) | `index.html` |
 | `#order` | Tabbed card (`showOrderTab('tomorrow'|'occasion')`). Tomorrow: `#orderForm` requires kg or pieces (`#qtyError`), sends "Hello, I am {name}. I want to order {qty}." to `wa.me/{whatsappNumber}`. Occasion: `sendOccasionBooking()`; `#occDate` min = tomorrow | `script.js` |
 | `#pay` | UPI card (QR, `payViaUpiSmart` builds the `upi://pay` link from `#upiID` / `#upiName` on the page, adds `am` when an amount is typed and the saved `customerName` to the note. `updatePayState`: phones only (`HAS_UPI_APPS`; on computers the amount row is hidden and `#payHint` says scan the QR with your phone); Pay Now `#payNowBtn` shows when blank (amount typed in the UPI app, hint says up to ₹2,000) or ₹1 – ₹2,000 (`UPI_LINK_MAX_AMOUNT`); above that it hides and the red `#qrAmountNote` says scan the QR. The "app did not open" toast shows only if the page never lost focus within 2 s. Reason: UPI apps refuse payment links to a personal UPI ID above ₹2,000 (owner, 2026-12-08)) + bank card; values copy via `.copyable` click or copy buttons | `script.js` |
@@ -23,7 +23,7 @@ Single-page, mobile-first landing page where customers order, pre-book, pay, con
 | `#pay` UPI card | UPI ID and number are folded in `<details id="upiDetails">` on phones (open at ≥720px, like `#bankCard`). QR + "Share QR" (`shareUpiQr`: shares QR image + details via `navigator.share` with files, falls back to text-only share, then WhatsApp; event `Click: Share UPI QR`). Each UPI account is a `.upi-account` inner card; share text is built from those cards, so edit details only in `index.html` | `index.html`, `script.js` |
 | `#pay` Bank card | `<details id="bankCard" class="card card-collapse">`; `script.js` opens it on load only at ≥720px, so phones see it collapsed | `index.html`, `script.js` |
 | `#refer` | Collapsed by default (`<details class="section-collapse">`, title row toggles). One card: EN/বাংলা toggle (defaults to site language) + full message preview + WhatsApp / `navigator.share` buttons. Texts in `referMessages`; events still `Click: Refer <English\|Bengali> <Whatsapp\|Native>` | `script.js` |
-| `#contact` | Avatar + name/number row; Call + WhatsApp side by side, Share Contact full width below (`.contact-actions` 2-col grid) (`shareContact` reads `#contactName`/`#contactNumber`; event `Click: Share Contact`) + new-shop sign-up (`#signupLink`, text set per language). Raju (delivery, +91 98328 48716) is reachable only from the hero **Delivery / Order** call button below the delivery status (`#callDeliveryHero`, key `order_delivery_btn`; tracked as `call_click` / `callDeliveryHero`) | `index.html`, `language.js` |
+| `#contact` | Avatar + name/number row; Call + WhatsApp side by side, Share Contact full width below (`.contact-actions` 2-col grid) (`shareContact` reads `#contactName`/`#contactNumber`; event `Click: Share Contact`) + new-customer card (`.signup-card`) with a **Become a customer** button that opens the lead form (see Lead form below). Raju (delivery, +91 98328 48716) is reachable only from the hero **Delivery / Order** call button below the delivery status (`#callDeliveryHero`, key `order_delivery_btn`; tracked as `call_click` / `callDeliveryHero`) | `index.html`, `script.js` |
 
 SEO: meta description, canonical, Open Graph + Twitter card tags, `LocalBusiness` JSON-LD in `<head>`. Link previews use `images/og-image.jpg` (1200×630); OG and JSON-LD image URLs must be absolute (`https://mbros.vercel.app/...`) or WhatsApp/Facebook show no image. Fonts: Poppins (Latin) + Hind Siliguri (Bengali).
 
@@ -34,9 +34,15 @@ WhatsApp order/pre-booking texts, alerts and toasts are built with `tr(key, vars
 - `data-translate` sets `innerHTML`, so put icons **outside** the translated `<span>`.
 - Business WhatsApp number: `whatsappNumber` const in `script.js` and hardcoded in `index.html` / `language.js`. Change all together.
 - UPI payee in `payViaUpiSmart` must match the displayed primary UPI details.
-- Name fields `#name`, `#occName` sync via `customerName` key.
+- Name fields `#name`, `#occName`, `#leadName` sync via `customerName` key.
 - Tracked actions: `Clicked Section: <order|prebook|payment>` (`trackSection`), order/pre-book/share events (see `telemetry.md`).
 - Design tokens are CSS variables at the top of `style.css`. `style.css` is shared with the retail calculator page (which adds `retail-calculator.css`), so check both pages when changing shared classes (`.topbar`, `.btn*`, `.card`, `.footer`, form inputs).
 
 ## Related
 `business.md`, `telemetry.md`, ADR-002
+
+## Lead form (new customers)
+
+`<dialog id="leadDialog">`, opened by `openLeadForm(source)` from two buttons: the quick-action tiles below the hero (source `quick`) and the contact card (source `contact`). Fields: name*, mobile* (Indian 10-digit, optional +91/0), address* + optional GPS ("Share my location", asks permission), business type*, product*, order frequency, quantity per order (kg), buying priority, current supplier, regular supply (Yes/No/Maybe), notes. Enum labels are translated; the stored values are the English `value` attributes in `index.html`.
+On submit, one row goes to the `leads` tab of the usage spreadsheet through `insertRows` (log-worker.js), which creates the tab and columns on first use. Columns: `LEAD_COLUMNS` in `lead-form.js` (mobile saved as the last 10 digits, time in IST). On success a thank-you panel shows; on failure an error shows and the form keeps its data. No Telegram or WhatsApp alert yet (owner chose sheet only, 2026-12-18): someone has to check the tab.
+Privacy: this stores customer phone numbers and addresses in the same spreadsheet the public GridBase URL writes to (ADR-006 risk).

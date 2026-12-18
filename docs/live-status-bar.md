@@ -86,7 +86,7 @@ If `next_session` is not set on a day without delivery, rule 3 applies and the b
 
 Animations stop for visitors whose phone asks for reduced motion.
 
-Below the box is the **Delivery / Order** call button (Raju). It is not part of the box and stays visible when the box is hidden.
+Below the box is the **Delivery / Order** call button, with the contact name "Raju" in small text beside the label (`order_delivery_btn`, `order_delivery_contact`). It is not part of the box and stays visible when the box is hidden.
 
 ### Text in both languages
 

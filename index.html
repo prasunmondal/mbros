@@ -105,6 +105,7 @@
             <div class="hero-ctas hero-ctas-delivery">
                 <a href="tel:+919832848716" id="callDeliveryHero" class="btn btn-ghost">
                     <i class="fa-solid fa-phone"></i><span data-translate="order_delivery_btn"></span>
+                    <small class="btn-contact-name">(<span data-translate="order_delivery_contact"></span>)</small>
                 </a>
             </div>
         </div>
@@ -126,6 +127,10 @@
                 <span class="tile-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
                 <span data-translate="qa_pay"></span>
             </a>
+            <button type="button" class="quick-tile" onclick="openLeadForm('quick')">
+                <span class="tile-icon"><i class="fa-solid fa-user"></i></span>
+                <span data-translate="lead_open_btn"></span>
+            </button>
             <!-- Retail calculator disabled for now
             <a href="retail-calculator/retail-calculator.html" class="quick-tile">
                 <span class="tile-icon"><i class="fa-solid fa-calculator"></i></span>
@@ -400,14 +405,108 @@
             <div class="card signup-card">
                 <h2 class="card-title" data-translate="signup_title"></h2>
                 <p data-translate="signup_desc"></p>
-                <a href="https://wa.me/919734075801" target="_blank" rel="noopener" id="signupLink" class="btn btn-dark">
-                    <i class="fa-brands fa-whatsapp"></i><span data-translate="signup"></span>
-                </a>
+                <button type="button" class="btn btn-dark" onclick="openLeadForm('contact')">
+                    <i class="fa-solid fa-user"></i><span data-translate="lead_open_btn"></span>
+                </button>
             </div>
         </div>
     </section>
 
 </main>
+
+<!-- New-customer form: rows go to the `leads` tab (lead-form.js) -->
+<dialog id="leadDialog" class="lead-dialog" aria-labelledby="leadTitle">
+    <form id="leadForm" class="form" novalidate>
+        <div class="lead-head">
+            <h2 id="leadTitle" class="card-title" data-translate="lead_title"></h2>
+            <button type="button" class="lead-close" onclick="closeLeadForm()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <p class="small-info" data-translate="lead_desc"></p>
+
+        <label class="field-label" for="leadName" data-translate="lead_name_label"></label>
+        <input type="text" id="leadName" name="name" autocomplete="name" required />
+
+        <label class="field-label" for="leadMobile" data-translate="lead_mobile_label"></label>
+        <input type="tel" id="leadMobile" name="mobile" autocomplete="tel" inputmode="tel"
+               pattern="(\+91|0)? ?[6-9][0-9]{4} ?[0-9]{5}" maxlength="15" required />
+
+        <label class="field-label" for="leadAddress" data-translate="lead_location_label"></label>
+        <input type="text" id="leadAddress" name="address" autocomplete="street-address"
+               data-translate-placeholder="lead_address_ph" required />
+        <div class="lead-gps">
+            <button type="button" id="leadGpsBtn" class="btn btn-ghost" onclick="captureLeadLocation()">
+                <span data-translate="lead_gps_btn"></span>
+            </button>
+            <span id="leadGpsStatus" class="small-info" aria-live="polite"></span>
+        </div>
+
+        <label class="field-label" for="leadBusinessType" data-translate="lead_business_label"></label>
+        <select id="leadBusinessType" name="businessType" required>
+            <option value="" data-translate="lead_select"></option>
+            <option value="Retail shop" data-translate="lead_biz_retail"></option>
+            <option value="Hotel / Restaurant" data-translate="lead_biz_hotel"></option>
+            <option value="Caterer" data-translate="lead_biz_caterer"></option>
+            <option value="Wholesaler" data-translate="lead_biz_wholesaler"></option>
+            <option value="Other" data-translate="lead_biz_other"></option>
+        </select>
+
+        <label class="field-label" for="leadProduct" data-translate="lead_product_label"></label>
+        <select id="leadProduct" name="product" required>
+            <option value="" data-translate="lead_select"></option>
+            <option value="Broiler" data-translate="lead_prod_broiler"></option>
+            <option value="Culbird" data-translate="lead_prod_culbird"></option>
+            <option value="Both" data-translate="lead_prod_both"></option>
+        </select>
+
+        <label class="field-label" for="leadFrequency" data-translate="lead_frequency_label"></label>
+        <select id="leadFrequency" name="orderFrequency">
+            <option value="" data-translate="lead_select"></option>
+            <option value="Daily" data-translate="lead_freq_daily"></option>
+            <option value="Alternate days" data-translate="lead_freq_alternate"></option>
+            <option value="Weekly" data-translate="lead_freq_weekly"></option>
+            <option value="Occasionally" data-translate="lead_freq_occasional"></option>
+        </select>
+
+        <label class="field-label" for="leadQuantity" data-translate="lead_quantity_label"></label>
+        <input type="number" id="leadQuantity" name="orderQuantityKg" min="0" step="0.5" inputmode="decimal" />
+
+        <label class="field-label" for="leadPriority" data-translate="lead_priority_label"></label>
+        <select id="leadPriority" name="buyingPriority">
+            <option value="" data-translate="lead_select"></option>
+            <option value="Price" data-translate="lead_prio_price"></option>
+            <option value="Quality" data-translate="lead_prio_quality"></option>
+            <option value="On-time delivery" data-translate="lead_prio_delivery"></option>
+            <option value="Credit facility" data-translate="lead_prio_credit"></option>
+        </select>
+
+        <label class="field-label" for="leadSupplier" data-translate="lead_supplier_label"></label>
+        <input type="text" id="leadSupplier" name="currentSupplier" />
+
+        <fieldset class="lead-choice">
+            <legend class="field-label" data-translate="lead_regular_label"></legend>
+            <label><input type="radio" name="regularSupply" value="Yes" /> <span data-translate="lead_yes"></span></label>
+            <label><input type="radio" name="regularSupply" value="No" /> <span data-translate="lead_no"></span></label>
+            <label><input type="radio" name="regularSupply" value="Maybe" /> <span data-translate="lead_maybe"></span></label>
+        </fieldset>
+
+        <label class="field-label" for="leadNotes" data-translate="lead_notes_label"></label>
+        <textarea id="leadNotes" name="additionalNotes" rows="3"></textarea>
+
+        <p id="leadError" class="form-error" aria-live="assertive" hidden></p>
+        <button type="submit" id="leadSubmit" class="btn btn-dark btn-block">
+            <i class="fa-solid fa-arrow-right"></i><span data-translate="lead_submit"></span>
+        </button>
+    </form>
+
+    <div id="leadDone" class="lead-done" hidden>
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+        <h2 class="card-title" data-translate="lead_done_title"></h2>
+        <p data-translate="lead_done_desc"></p>
+        <button type="button" class="btn btn-dark btn-block" onclick="closeLeadForm()"><span data-translate="lead_close"></span></button>
+    </div>
+</dialog>
 
 <button id="installBtn" class="install-btn" onclick="installPwa()" style="display:none;">
     <i class="fa-solid fa-download"></i><span data-translate="install_btn"></span>
@@ -438,6 +537,7 @@
 <script src="lang.js"></script>
 <script src="language.js"></script>
 <script src="delivery-status.js"></script>
+<script src="lead-form.js"></script>
 
 </body>
 </html>

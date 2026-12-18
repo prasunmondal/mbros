@@ -175,8 +175,8 @@ function queueRow(row) {
 /* --------------------------
    SEND TO GRIDBASE
 --------------------------- */
-function buildOperation(type, extra) {
-    return { id: `op-${type}`, type, spreadsheetId: USAGE_SPREADSHEET_ID, worksheet: USAGE_WORKSHEET, ...extra };
+function buildOperation(type, worksheet, extra) {
+    return { id: `op-${type}`, type, spreadsheetId: USAGE_SPREADSHEET_ID, worksheet, ...extra };
 }
 
 // text/plain keeps the POST a "simple" CORS request (no preflight), so the engine's JSON reply is readable
@@ -190,12 +190,19 @@ async function postToGridBase(operations) {
     return reply;
 }
 
-// Creates the worksheet and any missing columns (skipExisting leaves present ones alone)
-async function prepareUsageWorksheet(error) {
-    if (/Worksheet not found/i.test(error.message)) {
-        await postToGridBase([buildOperation("CREATE_WORKSHEET")]);
+// Inserts rows into a usage-spreadsheet tab; on first use creates the tab and any missing columns (skipExisting leaves present ones alone)
+async function insertRows(worksheet, columns, rows) {
+    const insert = [buildOperation("INSERT", worksheet, { rows })];
+    try {
+        await postToGridBase(insert);
+    } catch (e) {
+        if (!/Worksheet not found|Unknown column/i.test(e.message)) throw e;
+        if (/Worksheet not found/i.test(e.message)) {
+            await postToGridBase([buildOperation("CREATE_WORKSHEET", worksheet)]);
+        }
+        await postToGridBase([buildOperation("ADD_COLUMNS", worksheet, { columns, skipExisting: true })]);
+        await postToGridBase(insert);
     }
-    await postToGridBase([buildOperation("ADD_COLUMNS", { columns: USAGE_COLUMNS, skipExisting: true })]);
 }
 
 let flushInFlight = false; // an overlapping flush would send the same queued events twice
@@ -205,22 +212,16 @@ async function flushEvents(useBeacon = false) {
     const queue = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
     if (queue.length === 0) return;
 
-    const insert = [buildOperation("INSERT", { rows: queue })];
     try {
         if (useBeacon) {
             // Page is going away: the reply can't be read, so the batch counts as sent once queued
+            const insert = [buildOperation("INSERT", USAGE_WORKSHEET, { rows: queue })];
             if (!navigator.sendBeacon(GRIDBASE_URL, JSON.stringify({ requestId: crypto.randomUUID(), operations: insert }))) {
                 return;
             }
         } else {
             flushInFlight = true;
-            try {
-                await postToGridBase(insert);
-            } catch (e) {
-                if (!/Worksheet not found|Unknown column/i.test(e.message)) throw e;
-                await prepareUsageWorksheet(e);
-                await postToGridBase(insert);
-            }
+            await insertRows(USAGE_WORKSHEET, USAGE_COLUMNS, queue);
         }
         // Remove only the events that were sent; new ones may have been queued meanwhile
         const latest = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]");
