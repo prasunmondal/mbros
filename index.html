@@ -348,39 +348,6 @@
     -->
 
     <!-- ================= REFER ================= -->
-    <section id="refer" class="section container" aria-labelledby="referTitle">
-        <details class="section-collapse">
-        <summary>
-            <div>
-                <h2 id="referTitle" class="section-title" data-translate="share_title"></h2>
-                <p class="section-desc" data-translate="share_desc"></p>
-            </div>
-            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-        </summary>
-
-        <div class="card share-card">
-            <div class="share-head">
-                <span class="share-label" data-translate="share_msg_lang"></span>
-                <div class="seg" role="group" aria-labelledby="referTitle">
-                    <button type="button" class="seg-opt" data-refer-lang="en" aria-pressed="false" onclick="setReferLang('en')">English</button>
-                    <button type="button" class="seg-opt" data-refer-lang="bn" aria-pressed="false" onclick="setReferLang('bn')">বাংলা</button>
-                </div>
-            </div>
-            <p id="referPreview" class="share-preview"></p>
-            <div class="share-actions">
-                <button type="button" class="btn btn-whatsapp" onclick="shareReferOnWhatsApp()">
-                    <i class="fa-brands fa-whatsapp"></i><span data-translate="share_wa"></span>
-                </button>
-                <button type="button" class="btn btn-outline" onclick="shareReferNative()">
-                    <i class="fa-solid fa-share-nodes"></i><span data-translate="share_btn"></span>
-                </button>
-                <button type="button" class="btn btn-outline" onclick="copyReferMessage()">
-                    <i class="fa-regular fa-copy"></i><span data-translate="copy_btn"></span>
-                </button>
-            </div>
-        </div>
-        </details>
-    </section>
 
     <!-- ================= CONTACT & SIGN-UP ================= -->
     <section id="contact" class="section container" aria-labelledby="contactTitle">
@@ -407,20 +374,35 @@
                 </div>
             </div>
 
+            <!-- New customers and feedback share one card: one row each -->
             <div class="card signup-card">
-                <h2 class="card-title" data-translate="signup_title"></h2>
-                <p data-translate="signup_desc"></p>
-                <button type="button" class="btn btn-dark" onclick="openLeadForm('contact')">
-                    <i class="fa-solid fa-user"></i><span data-translate="lead_open_btn"></span>
-                </button>
-            </div>
-
-            <div class="card feedback-card">
-                <h2 class="card-title" data-translate="fb_card_title"></h2>
-                <p data-translate="fb_card_desc"></p>
-                <button type="button" class="btn btn-outline" onclick="openFeedbackForm('contact')">
-                    <span aria-hidden="true">★</span><span data-translate="fb_open_btn"></span>
-                </button>
+                <div class="signup-row">
+                    <div>
+                        <h2 class="card-title" data-translate="signup_title"></h2>
+                        <p data-translate="signup_desc"></p>
+                    </div>
+                    <button type="button" class="btn btn-dark" onclick="openLeadForm('contact')">
+                        <i class="fa-solid fa-user"></i><span data-translate="lead_open_btn"></span>
+                    </button>
+                </div>
+                <div class="signup-row">
+                    <div>
+                        <h2 class="card-title" data-translate="fb_card_title"></h2>
+                        <p data-translate="fb_card_desc"></p>
+                    </div>
+                    <button type="button" class="btn btn-outline" onclick="openFeedbackForm('contact')">
+                        <span aria-hidden="true">★</span><span data-translate="fb_open_btn"></span>
+                    </button>
+                </div>
+                <div class="signup-row">
+                    <div>
+                        <h2 class="card-title" data-translate="share_title"></h2>
+                        <p data-translate="share_desc"></p>
+                    </div>
+                    <button type="button" class="btn btn-outline" onclick="openReferDialog()">
+                        <i class="fa-solid fa-share-nodes"></i><span data-translate="share_btn"></span>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
@@ -434,6 +416,36 @@
     </button>
     <img src="images/payment-qr.jpeg" alt="UPI payment QR code" class="qr-dialog-img" width="640" height="640" />
     <p class="muted" data-translate="scan_pay"></p>
+</dialog>
+
+<dialog id="referDialog" class="form-dialog" aria-labelledby="referTitle">
+    <div class="form-dialog-head">
+        <h2 id="referTitle" class="card-title" data-translate="share_title"></h2>
+        <button type="button" class="dialog-close" onclick="this.closest('dialog').close()" data-translate-aria="lead_close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="card share-card">
+        <div class="share-head">
+            <span class="share-label" data-translate="share_msg_lang"></span>
+            <div class="seg" role="group" aria-labelledby="referTitle">
+                <button type="button" class="seg-opt" data-refer-lang="en" aria-pressed="false" onclick="setReferLang('en')">English</button>
+                <button type="button" class="seg-opt" data-refer-lang="bn" aria-pressed="false" onclick="setReferLang('bn')">বাংলা</button>
+            </div>
+        </div>
+        <p id="referPreview" class="share-preview"></p>
+        <div class="share-actions">
+            <button type="button" class="btn btn-whatsapp" onclick="shareReferOnWhatsApp()">
+                <i class="fa-brands fa-whatsapp"></i><span data-translate="share_wa"></span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="shareReferNative()">
+                <i class="fa-solid fa-share-nodes"></i><span data-translate="share_btn"></span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="copyReferMessage()">
+                <i class="fa-regular fa-copy"></i><span data-translate="copy_btn"></span>
+            </button>
+        </div>
+    </div>
 </dialog>
 
 <dialog id="feedbackDialog" class="form-dialog" aria-labelledby="feedbackTitle">

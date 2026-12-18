@@ -1092,6 +1092,7 @@ textarea:focus {
 }
 
 .share-card { padding: 16px; max-width: 620px; }
+.form-dialog .share-card { padding: 0; border: none; box-shadow: none; background: none; }
 
 .share-head {
   display: flex;
@@ -1142,26 +1143,6 @@ textarea:focus {
   color: var(--ink-soft);
   white-space: pre-line; /* keep the message's own line breaks */
 }
-/* Section that starts collapsed; the title row toggles it */
-.section-collapse > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  list-style: none;
-}
-
-.section-collapse > summary::-webkit-details-marker { display: none; }
-.section-collapse > summary i { color: var(--gold-deep); transition: transform 0.2s; }
-.section-collapse[open] > summary i { transform: rotate(180deg); }
-.section-collapse > .card { margin-top: 12px; }
-
 /* WhatsApp (main action) full width, Share + Copy below: fits the narrowest phones */
 .share-actions {
   display: grid;
@@ -1210,7 +1191,14 @@ textarea:focus {
   border-color: #f5dc94;
 }
 
-.signup-card p { margin-bottom: 16px; color: #4a3b1d; }
+.signup-card { display: grid; gap: 0; }
+.signup-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; }
+.signup-row:first-child { padding-top: 0; }
+.signup-row:last-child { padding-bottom: 0; }
+.signup-row + .signup-row { border-top: 1px solid #f0d98a; }
+.signup-row .card-title { margin-bottom: 2px; font-size: 1rem; }
+.signup-row p { margin: 0; font-size: 0.85rem; color: #4a3b1d; }
+.signup-row .btn { flex-shrink: 0; white-space: nowrap; }
 
 /* -------------------- FOOTER -------------------- */
 .footer {
@@ -1281,7 +1269,7 @@ body.bottom-bar-shown .toast { bottom: calc(68px + env(safe-area-inset-bottom));
 
 .btn, .quick-tile, .copy-icon, .bottom-bar a, .lang-opt, .lang-pick, summary { -webkit-tap-highlight-color: transparent; }
 .btn:active, .quick-tile:active, .copy-icon:active, .bottom-bar a:active,
-.card-collapse > summary:active, .section-collapse > summary:active, .upi-details > summary:active {
+.card-collapse > summary:active, .upi-details > summary:active {
   transform: scale(0.96);
   transition: transform 0.08s;
 }

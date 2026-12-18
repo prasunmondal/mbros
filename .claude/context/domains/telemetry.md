@@ -34,7 +34,8 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | `upi_qr_share`, `contact_share` | | | share buttons |
 | `upi_qr_enlarge` | | | QR tapped to open the enlarge dialog (`#qrDialog`) |
 | `copy_detail` | element id | | copy icons / copyable values |
-| `refer_share` | `whatsapp\|copy\|native/en\|bn` | | referral card |
+| `refer_open` | | | refer popup opened (contact card) |
+| `refer_share` | `whatsapp\|copy\|native/en\|bn` | | refer popup |
 | `pwa_prompt_available`, `pwa_install_click` (`accepted\|dismissed`), `pwa_installed`, `pwa_uninstalled` | | | pwa-installation.js |
 | `rcalc_rates_set` (rates), `rcalc_sale_saved` (type, amount), `rcalc_cleared`, `rcalc_pdf_download` (type) | | | calculator |
 

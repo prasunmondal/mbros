@@ -75,6 +75,11 @@ function setReferLang(lang) {
 }
 setReferLang(referLang);
 
+function openReferDialog() {
+  trackEvent("refer_open");
+  document.getElementById("referDialog").showModal();
+}
+
 function shareReferOnWhatsApp() {
   trackEvent("refer_share", `whatsapp/${referLang}`);
   window.open(`https://wa.me/?text=${encodeURIComponent(referMessages[referLang])}`, "_blank");
@@ -157,6 +162,7 @@ function copyToClipboard(elementId) {
 
 function showToast(message, durationMs = 1500) {
   const toast = document.getElementById("copyToast");
+  (document.querySelector("dialog[open]") || document.body).append(toast); // an open popup would cover it otherwise
   toast.innerText = message;  // Use innerText to avoid issues
   toast.classList.add("show");
 

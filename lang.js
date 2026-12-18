@@ -84,7 +84,7 @@ const translations = {
 
         // Refer
         share_title: "Refer a shop",
-        share_desc: "Know a shop that needs a supplier? Share our details.",
+        share_desc: "Know a shop that needs a supplier?",
         share_msg_lang: "Message language",
         share_wa: "WhatsApp",
         share_btn: "Share",
@@ -96,7 +96,7 @@ const translations = {
         call: "Call",
         whatsapp: "WhatsApp",
         signup_title: "New shop?",
-        signup_desc: "Want to buy chicken from us? Fill a short form and we will call you.",
+        signup_desc: "Fill a short form, we will call you.",
         lead_open_btn: "Become a customer",
         lead_title: "Buy chicken from us",
         lead_progress: "Must-fill: {done} of {total} · Optional: {optionalDone} of {optionalTotal}",
@@ -145,7 +145,7 @@ const translations = {
         lead_done_title: "Thank you!",
         lead_done_desc: "Saved your interest. We will get back to you soon.",
         fb_card_title: "How did we do?",
-        fb_card_desc: "Rate today's delivery or our service. It helps us improve.",
+        fb_card_desc: "Rate our delivery or service.",
         fb_open_btn: "Give feedback",
         fb_title: "Your feedback",
         fb_tab_delivery: "Delivery",
@@ -292,7 +292,7 @@ const translations = {
 
         // Refer
         share_title: "দোকান রেফার করুন",
-        share_desc: "কোনো দোকানের সাপ্লায়ার দরকার? আমাদের তথ্য শেয়ার করুন।",
+        share_desc: "কোনো দোকানের সাপ্লায়ার দরকার?",
         share_msg_lang: "মেসেজের ভাষা",
         share_wa: "WhatsApp",
         share_btn: "শেয়ার",
@@ -304,7 +304,7 @@ const translations = {
         call: "কল",
         whatsapp: "WhatsApp",
         signup_title: "নতুন দোকান?",
-        signup_desc: "আমাদের থেকে মুরগি নিতে চান? ছোট একটা ফর্ম পূরণ করুন, আমরা ফোন করব।",
+        signup_desc: "ছোট ফর্ম পূরণ করুন, আমরা ফোন করব।",
         lead_open_btn: "আমাদের গ্রাহক হন",
         lead_title: "আমাদের থেকে মুরগি নিন",
         lead_progress: "জরুরি: {total}টার মধ্যে {done}টা · ঐচ্ছিক: {optionalTotal}টার মধ্যে {optionalDone}টা",
@@ -353,7 +353,7 @@ const translations = {
         lead_done_title: "ধন্যবাদ!",
         lead_done_desc: "আপনার তথ্য পেয়েছি, শীঘ্রই ফোন করব।",
         fb_card_title: "আমাদের কাজ কেমন লাগল?",
-        fb_card_desc: "আজকের ডেলিভারি বা আমাদের পরিষেবাকে রেটিং দিন। এতে আমরা আরও ভালো করতে পারি।",
+        fb_card_desc: "ডেলিভারি বা পরিষেবাকে রেটিং দিন।",
         fb_open_btn: "মতামত দিন",
         fb_title: "আপনার মতামত",
         fb_tab_delivery: "ডেলিভারি",
