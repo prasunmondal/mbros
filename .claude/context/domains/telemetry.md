@@ -28,7 +28,7 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | `prebook_sent` | `on yyyy-mm-dd` | kg | pre-booking form |
 | `lead_open` | `quick` / `contact` | | lead form opened |
 | `lead_sent` | business type | kg per order | lead form saved (contact details go only to the `leads` tab, never to `stats`) |
-| `feedback_open` | `contact` | | feedback form opened |
+| `feedback_open` | `contact` / `status` | | feedback form opened |
 | `feedback_sent` | `delivery` / `general` | rating 1-5 | feedback saved (text and name go only to the `feedback` tab) |
 | `upi_pay_click` | | amount | Pay button |
 | `upi_qr_share`, `contact_share` | | | share buttons |

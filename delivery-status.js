@@ -86,6 +86,23 @@ async function fetchDeliveryStatus() {
     };
 }
 
+// Hero rate button (next to Delivery / Order) follows the status: which delivery to rate, or the service in general
+function setDeliveryRateButton(textKey, tab = "delivery", date = "") {
+    const button = document.getElementById("deliveryRateBtn");
+    if (!button) return;
+    button.dataset.tab = tab;
+    button.dataset.date = date;
+    const text = document.getElementById("deliveryRateText");
+    text.dataset.translate = textKey;
+    text.textContent = tr(textKey);
+}
+
+function getYesterdayInIndia() {
+    const date = new Date(getTodayInIndia() + "T12:00:00Z");
+    date.setUTCDate(date.getUTCDate() - 1);
+    return date.toISOString().slice(0, 10);
+}
+
 function showDeliveryMessage(box, mode, line) {
     ["is-night", "is-loading", "is-waiting", "is-done", "is-late"].forEach(name => box.classList.toggle(name, name === mode));
     document.getElementById("deliveryStatusText").textContent = line;
@@ -97,29 +114,39 @@ function renderDeliveryStatus() {
     if (!box) return;
     const row = deliveryStatusRow;
     const minute = getMinuteOfDayInIndia();
-    const nextLater = nextSessionDate > getTodayInIndia();
+    const today = getTodayInIndia();
+    const nextLater = nextSessionDate > today;
 
+    setDeliveryRateButton("delivery_rate_any"); // box loading, hidden or off: plain feedback, today's date
     if (!deliveryStatusFirstReadDone) { showDeliveryMessage(box, "is-loading", tr("delivery_checking")); return; }
     if (!deliveryStatusReadOk || liveStatusOff) { box.hidden = true; return; }
     if (!row?.status && nextLater) {
+        setDeliveryRateButton("delivery_rate_service", "general"); // no delivery today
         const waitingNight = minute >= WAITING_NIGHT_FROM_MINUTE || minute < WAITING_NIGHT_UNTIL_MINUTE;
         showDeliveryMessage(box, waitingNight ? "is-night" : "is-waiting",
             tr(waitingNight ? "delivery_good_night" : "delivery_accepting_orders"));
         return;
     }
     if (isNightInIndia(minute)) {
+        // before 2 AM with no row yet the last delivery was yesterday's; after 11:30 PM it is today's
+        if (row?.status) setDeliveryRateButton("delivery_rate", "delivery", today);
+        else setDeliveryRateButton("delivery_rate_yesterday", "delivery", getYesterdayInIndia());
         showDeliveryMessage(box, "is-night", tr("delivery_good_night"));
         return;
     }
     if (!row?.status) {
+        setDeliveryRateButton("delivery_rate_yesterday", "delivery", getYesterdayInIndia());
         if (minute < LOADING_UNTIL_MINUTE) showDeliveryMessage(box, "is-loading", tr("delivery_loading"));
         else box.hidden = true;
         return;
     }
     if (row.status === "done") {
+        setDeliveryRateButton("delivery_rate", "delivery", today);
         showDeliveryMessage(box, "is-done", tr("delivery_done")); // no times once done: the box only invites the next order
         return;
     }
+
+    setDeliveryRateButton("delivery_rate_running", "delivery", today);
 
     const late = String(row.note || "").trim().toLowerCase() === "late";
     const percent = Math.max(0, Math.min(100, Number(row.progressPercent) || 0));

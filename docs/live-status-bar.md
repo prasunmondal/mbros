@@ -86,7 +86,19 @@ If `next_session` is not set on a day without delivery, rule 3 applies and the b
 
 Animations stop for visitors whose phone asks for reduced motion.
 
-Below the box is the **Delivery / Order** call button, with the contact name "Raju" in small text beside the label (`order_delivery_btn`, `order_delivery_contact`). It is not part of the box and stays visible when the box is hidden.
+Below the box, on one row: the **★ rate button** (`#deliveryRateBtn`), then the **Delivery / Order** call button with the contact name "Raju" in small text beside the label (`order_delivery_btn`, `order_delivery_contact`). Neither is part of the box; both stay visible when the box is hidden.
+
+The rate button's text follows the box (`setDeliveryRateButton` in `delivery-status.js`). Tapping it opens the feedback form (`openDeliveryFeedback` in `feedback-form.js`, tracked as `feedback_open` / `status`) on that tab and date:
+
+| Box state | Button says | Opens |
+|---|---|---|
+| Running or late | Got your chicken? Rate it | Delivery tab, today |
+| Done, or Good Night after 11:30 PM with a row for today | Rate today's delivery | Delivery tab, today |
+| Good Night before 2 AM, loading, or hidden after noon (no row for today) | Rate yesterday's delivery | Delivery tab, yesterday |
+| No delivery today (`next_session` later: accepting orders / Good Night) | Rate our service | General tab |
+| First read, live status off, or tab unreadable | Give feedback | Delivery tab, today |
+
+"Yesterday" is just the previous date; after a gap there may have been no delivery that day, and the customer can change the date.
 
 ### Text in both languages
 
@@ -102,6 +114,11 @@ Below the box is the **Delivery / Order** call button, with the contact name "Ra
 | `delivery_updated` | Updated {time} | আপডেট {time} |
 | `delivery_done` | Delivery done for today | আজকের ডেলিভারি শেষ |
 | `delivery_next_orders` | Now accepting orders for the next delivery | পরবর্তী ডেলিভারির অর্ডার নেওয়া হচ্ছে |
+| `delivery_rate` | Rate today's delivery | আজকের ডেলিভারিকে রেটিং দিন |
+| `delivery_rate_running` | Got your chicken? Rate it | মুরগি পেয়েছেন? রেটিং দিন |
+| `delivery_rate_yesterday` | Rate yesterday's delivery | গতকালের ডেলিভারিকে রেটিং দিন |
+| `delivery_rate_service` | Rate our service | আমাদের পরিষেবাকে রেটিং দিন |
+| `delivery_rate_any` | Give feedback | মতামত দিন |
 | `delivery_accepting_orders` | We are accepting orders | আমরা অর্ডার নিচ্ছি |
 
 Times are shown as `5:41 AM` in both languages. Switching language re-renders the box at once.

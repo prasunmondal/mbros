@@ -352,8 +352,9 @@ body.lang-picker-open { overflow: hidden; }
 }
 
 /* Delivery call button, below the delivery status */
-.hero-ctas-delivery { margin-top: 10px; }
-.hero-ctas-delivery .btn { font-size: 0.8rem; padding: 5px 14px; min-height: 36px; }
+.hero-ctas-delivery { margin-top: 10px; flex-wrap: nowrap; gap: 8px; } /* rate button stays left of Delivery / Order */
+.hero-ctas-delivery .btn { font-size: 0.78rem; padding: 5px 12px; min-height: 36px; min-width: 0; text-align: center; } /* narrow phones: label wraps inside the button */
+.rate-star { color: #f2b01e; }
 .btn-contact-name { font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); }
 
 .hero-ctas .btn-primary {

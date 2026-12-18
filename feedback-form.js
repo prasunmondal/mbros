@@ -27,6 +27,13 @@ function openFeedbackForm(source) {
     trackEvent("feedback_open", source);
 }
 
+// Hero rate button: tab and date are set by delivery-status.js to match the live status
+function openDeliveryFeedback(button) {
+    showFeedbackTab(button.dataset.tab);
+    if (button.dataset.date) feedbackDate.value = button.dataset.date;
+    openFeedbackForm("status");
+}
+
 function closeFeedbackForm() {
     feedbackDialog.close();
 }
