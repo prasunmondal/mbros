@@ -355,6 +355,9 @@ body.lang-picker-open { overflow: hidden; }
 .hero-ctas-delivery { margin-top: 10px; flex-wrap: nowrap; gap: 8px; } /* rate button stays left of Delivery / Order */
 .hero-ctas-delivery .btn { font-size: 0.78rem; padding: 5px 12px; min-height: 36px; min-width: 0; text-align: center; } /* narrow phones: label wraps inside the button */
 .rate-star { color: #f2b01e; }
+/* Feedback button: soft theme yellow, slightly lighter text than Delivery / Order */
+#deliveryRateBtn { background: #ffe9a8; border-color: rgba(214, 137, 16, 0.35); color: #3d362d; }
+#deliveryRateBtn .rate-star { color: var(--gold-deep); }
 .btn-contact-name { font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); }
 
 .hero-ctas .btn-primary {
