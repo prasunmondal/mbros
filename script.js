@@ -111,6 +111,11 @@ function getUpiShareText() {
   return [`Mondal Brothers - ${tr("upi_title")}`, tr("scan_pay"), ...blocks].join("\n\n");
 }
 
+function openQrDialog() {
+  trackEvent("upi_qr_enlarge");
+  document.getElementById("qrDialog").showModal();
+}
+
 async function shareUpiQr() {
   trackEvent("upi_qr_share");
   const text = getUpiShareText();

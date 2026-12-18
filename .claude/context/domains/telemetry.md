@@ -32,6 +32,7 @@ Usage metrics for the owners — visitors and retention, order funnel, feature u
 | `feedback_sent` | `delivery` / `general` | rating 1-5 | feedback saved (text and name go only to the `feedback` tab) |
 | `upi_pay_click` | | amount | Pay button |
 | `upi_qr_share`, `contact_share` | | | share buttons |
+| `upi_qr_enlarge` | | | QR tapped to open the enlarge dialog (`#qrDialog`) |
 | `copy_detail` | element id | | copy icons / copyable values |
 | `refer_share` | `whatsapp\|copy\|native/en\|bn` | | referral card |
 | `pwa_prompt_available`, `pwa_install_click` (`accepted\|dismissed`), `pwa_installed`, `pwa_uninstalled` | | | pwa-installation.js |

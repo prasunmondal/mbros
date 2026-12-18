@@ -868,6 +868,22 @@ textarea:focus {
   text-align: center;
 }
 
+.qr-zoom { padding: 0; border: none; background: none; border-radius: 8px; cursor: zoom-in; }
+.qr-zoom:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.qr-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 16px 16px 20px;
+  border: none;
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(31, 26, 20, 0.25);
+}
+.qr-dialog::backdrop { background: rgba(31, 26, 20, 0.6); backdrop-filter: blur(2px); }
+.qr-dialog .dialog-close { display: block; margin-left: auto; }
+.qr-dialog-img { display: block; width: 100%; height: auto; max-height: 70dvh; object-fit: contain; }
+
 .qr-code {
   width: 160px;
   height: 160px;

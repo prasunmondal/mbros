@@ -230,7 +230,9 @@
                 <h3 class="card-title"><i class="fa-solid fa-mobile-screen"></i><span data-translate="upi_title"></span></h3>
 
                 <div class="qr-wrapper">
-                    <img src="images/payment-qr.jpeg" alt="UPI payment QR code" class="qr-code" width="160" height="160" />
+                    <button type="button" class="qr-zoom" onclick="openQrDialog()" data-translate-aria="qr_enlarge">
+                        <img src="images/payment-qr.jpeg" alt="UPI payment QR code" class="qr-code" width="160" height="160" />
+                    </button>
                     <p class="muted" data-translate="scan_pay"></p>
                     <button type="button" class="btn btn-outline btn-sm" onclick="shareUpiQr()">
                         <i class="fa-solid fa-share-nodes"></i><span data-translate="share_qr"></span>
@@ -423,7 +425,14 @@
 </main>
 
 <!-- New-customer form: rows go to the `leads` tab (lead-form.js) -->
-<dialog id="leadDialog" class="lead-dialog" aria-labelledby="leadTitle">
+<dialog id="qrDialog" class="qr-dialog" aria-label="UPI payment QR code" onclick="if (event.target === this) this.close()">
+    <button type="button" class="dialog-close" onclick="this.closest('dialog').close()" data-translate-aria="lead_close">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+    <img src="images/payment-qr.jpeg" alt="UPI payment QR code" class="qr-dialog-img" width="640" height="640" />
+    <p class="muted" data-translate="scan_pay"></p>
+</dialog>
+
 <dialog id="feedbackDialog" class="form-dialog" aria-labelledby="feedbackTitle">
     <form id="feedbackForm" class="form" novalidate>
         <div class="form-dialog-head">
